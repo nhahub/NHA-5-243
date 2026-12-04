@@ -1,0 +1,622 @@
+{
+  "name": "WF07 - Stripe Payments & Plan Upgrade (Complete)",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "user_subscriptions",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Code - Verify HMAC Signature').first().json.user_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "plan_tier",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.plan_tier }}"
+            },
+            {
+              "fieldId": "credits_remaining",
+              "fieldValue": "={{ 50 }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "active"
+            },
+            {
+              "fieldId": "stripe_customer_id",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.event.data.object.customer || '' }}"
+            }
+          ]
+        }
+      },
+      "id": "5d5c717b-a333-4cfe-8449-d43556db036c",
+      "name": "Supabase - Update User Subscription",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        736,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "account_plans",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Code - Verify HMAC Signature').first().json.user_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "plan",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.plan_tier }}"
+            },
+            {
+              "fieldId": "updated_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "id": "50adb2cb-8826-4681-8895-cf03438f5d79",
+      "name": "Supabase - Upgrade Account Plan to Pro1",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        496,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "plan_upgrade_requests",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Code - Verify HMAC Signature').first().json.user_id }}"
+            },
+            {
+              "keyName": "status",
+              "condition": "eq",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "approved"
+            },
+            {
+              "fieldId": "reviewed_at",
+              "fieldValue": "={{ new Date().toISOString() }}"
+            },
+            {
+              "fieldId": "admin_notes",
+              "fieldValue": "={{ 'Auto-approved via Stripe Session: ' + $('Code - Verify HMAC Signature').first().json.session_id }}"
+            }
+          ]
+        }
+      },
+      "id": "37ef79b0-8a9e-45be-b73d-e978a746431c",
+      "name": "Supabase - Approve Pending Upgrade Request1",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-checkout",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0d1d1db7-ac94-4e82-ba0d-f9bbe777df0c",
+      "name": "Webhook - Create Checkout",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        -176
+      ],
+      "webhookId": "b062456f-527c-4b7f-b6f6-db30b152cdf3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-1",
+              "name": "stripe_secret_key",
+              "value": "sk_test_51UbePFCQWVKlLPQbRfFmvNqbQVt5dCUU19dCeQ4z2jbLrNBvQN20zAiLPEN3lSdfONiwkmlkgVzuIcSXkJ4i49MN002tzHvObB",
+              "type": "string"
+            },
+            {
+              "id": "cfg-2",
+              "name": "price_id",
+              "value": "price_1UbgioCQWVKlLPQbrchUdEh1",
+              "type": "string"
+            },
+            {
+              "id": "cfg-3",
+              "name": "plan_tier",
+              "value": "pro",
+              "type": "string"
+            },
+            {
+              "id": "cfg-4",
+              "name": "success_url",
+              "value": "https://insight-website-eta.vercel.app/upgrade?payment=success",
+              "type": "string"
+            },
+            {
+              "id": "cfg-5",
+              "name": "cancel_url",
+              "value": "https://insight-website-eta.vercel.app/upgrade?payment=canceled",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ecaf908-11b5-4b1c-981b-688bd26531ee",
+      "name": "Set - Server Side Pricing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.stripe.com/v1/checkout/sessions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.stripe_secret_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "specifyBody": "string",
+        "body": "=mode=payment&customer_creation=always&success_url={{ encodeURIComponent($json.success_url) }}&cancel_url={{ encodeURIComponent($json.cancel_url) }}&line_items[0][price]={{ $json.price_id }}&line_items[0][quantity]=1&metadata[user_id]={{ $('Webhook - Create Checkout').item.json.body.user_id }}&metadata[plan_tier]={{ $json.plan_tier }}{{ $('Webhook - Create Checkout').item.json.body.user_email ? '&customer_email=' + encodeURIComponent($('Webhook - Create Checkout').item.json.body.user_email) : '' }}",
+        "options": {}
+      },
+      "id": "fbfb8515-b09c-45b9-8a4b-8ea39cec8d62",
+      "name": "HTTP - Create Stripe Session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"checkout_url\": \"{{ $json.url }}\",\n  \"session_id\": \"{{ $json.id }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "8adf9cd6-888f-44ff-a29d-154b3afba147",
+      "name": "Respond - Checkout URL",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stripe-webhook",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "6f9b79ca-3dc1-487f-8a6d-fe330b575516",
+      "name": "Webhook - Stripe Listener",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        144
+      ],
+      "webhookId": "7a0b9c82-3262-4022-abe0-c4736267cc98"
+    },
+    {
+      "parameters": {
+        "jsCode": "const WEBHOOK_SECRET = 'whsec_EYRguN0nYqX7ow9gnkV0HxBpx2hlzXq4';\n\nfunction strToUtf8Bytes(str) {\n  const bytes = [];\n  for (let i = 0; i < str.length; i++) {\n    let c = str.charCodeAt(i);\n    if (c < 0x80) bytes.push(c);\n    else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));\n    else if (c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n    else {\n      i++;\n      c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));\n      bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));\n    }\n  }\n  return bytes;\n}\n\nfunction sha256Bytes(msgBytes) {\n  const K = [\n    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,\n    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,\n    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,\n    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,\n    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,\n    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,\n    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,\n    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2\n  ];\n  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];\n  const bitLen = msgBytes.length * 8;\n  const padded = msgBytes.slice();\n  padded.push(0x80);\n  while ((padded.length % 64) !== 56) padded.push(0x00);\n  const hi = Math.floor(bitLen / 0x100000000);\n  const lo = bitLen >>> 0;\n  padded.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);\n  padded.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);\n\n  const rotr = (n, x) => (x >>> n) | (x << (32 - n));\n  const W = new Array(64);\n  for (let i = 0; i < padded.length; i += 64) {\n    for (let t = 0; t < 16; t++) {\n      W[t] = ((padded[i + t * 4] << 24) | (padded[i + t * 4 + 1] << 16) | (padded[i + t * 4 + 2] << 8) | padded[i + t * 4 + 3]) >>> 0;\n    }\n    for (let t = 16; t < 64; t++) {\n      const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);\n      const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);\n      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;\n    }\n    let [a, b, c, d, e, f, g, h] = H;\n    for (let t = 0; t < 64; t++) {\n      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);\n      const ch = (e & f) ^ (~e & g);\n      const T1 = (h + S1 + ch + K[t] + W[t]) >>> 0;\n      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);\n      const maj = (a & b) ^ (a & c) ^ (b & c);\n      const T2 = (S0 + maj) >>> 0;\n      h = g; g = f; f = e; e = (d + T1) >>> 0;\n      d = c; c = b; b = a; a = (T1 + T2) >>> 0;\n    }\n    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;\n    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;\n  }\n  const out = [];\n  for (const word of H) out.push((word >>> 24) & 0xff, (word >>> 16) & 0xff, (word >>> 8) & 0xff, word & 0xff);\n  return out;\n}\n\nfunction hmacSha256Hex(keyStr, msgStr) {\n  let keyBytes = strToUtf8Bytes(keyStr);\n  if (keyBytes.length > 64) keyBytes = sha256Bytes(keyBytes);\n  while (keyBytes.length < 64) keyBytes.push(0x00);\n  const oPad = keyBytes.map(b => b ^ 0x5c);\n  const iPad = keyBytes.map(b => b ^ 0x36);\n  const inner = sha256Bytes(iPad.concat(strToUtf8Bytes(msgStr)));\n  const outer = sha256Bytes(oPad.concat(inner));\n  return outer.map(b => b.toString(16).padStart(2, '0')).join('');\n}\n\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sigHeader = headers['stripe-signature'] || headers['Stripe-Signature'];\n\nif (!sigHeader) return [{ json: { isValid: false, reason: 'Missing Stripe-Signature header' } }];\n\nconst parts = sigHeader.split(',').reduce((acc, part) => {\n  const [k, v] = part.split('=');\n  acc[k] = v;\n  return acc;\n}, {});\n\nconst timestamp = parts.t;\nconst signature = parts.v1;\nif (!timestamp || !signature) return [{ json: { isValid: false, reason: 'Malformed signature header' } }];\n\nconst nowSec = Math.floor(Date.now() / 1000);\nif (Math.abs(nowSec - parseInt(timestamp, 10)) > 300) {\n  return [{ json: { isValid: false, reason: 'Timestamp outside tolerance window' } }];\n}\n\nlet rawPayload = '';\nif (typeof item.json.rawBody === 'string') rawPayload = item.json.rawBody;\nelse if (item.binary && item.binary.data) {\n  const buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\n  rawPayload = buffer.toString('utf8');\n} else rawPayload = JSON.stringify(item.json.body);\n\nconst expectedSig = hmacSha256Hex(WEBHOOK_SECRET, `${timestamp}.${rawPayload}`);\nlet diff = signature.length ^ expectedSig.length;\nconst len = Math.min(signature.length, expectedSig.length);\nfor (let i = 0; i < len; i++) diff |= signature.charCodeAt(i) ^ expectedSig.charCodeAt(i);\n\nif (diff !== 0) return [{ json: { isValid: false, reason: 'Invalid HMAC-SHA256 signature' } }];\n\nconst event = JSON.parse(rawPayload);\nreturn [{\n  json: {\n    isValid: true,\n    event,\n    user_id: event?.data?.object?.metadata?.user_id,\n    plan_tier: event?.data?.object?.metadata?.plan_tier || 'pro',\n    session_id: event?.data?.object?.id\n  }\n}];"
+      },
+      "id": "f32654a5-b9a2-4185-8f6b-e368a794731c",
+      "name": "Code - Verify HMAC Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond-sig",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2eff19b4-68d0-45bd-882e-63ff6c1caaab",
+      "name": "IF - Signature Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"error\": \"Unauthorized\",\n  \"detail\": \"{{ $json.reason }}\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "2e30db3f-4f47-4490-948d-296fd920ea4c",
+      "name": "Respond - 401 Invalid Signature",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "cond-evt",
+              "leftValue": "={{ $json.event.type }}",
+              "rightValue": "checkout.session.completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-paid",
+              "leftValue": "={{ $json.event.data.object.payment_status }}",
+              "rightValue": "paid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c5a6c3e8-acc1-4a82-86d7-37443c3837cb",
+      "name": "IF - Checkout Paid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        240,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"received\": true,\n  \"status\": \"plan_upgraded_to_pro\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "735d5b33-bd79-4826-91c0-f0db2963e9e8",
+      "name": "Respond - 200 Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"received\": true,\n  \"status\": \"ignored_event\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "c204ae8f-9a4b-4497-9e75-06855af6ec22",
+      "name": "Respond - 200 Safe Ignore",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "tableId": "payment_transactions",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.user_id }}"
+            },
+            {
+              "fieldId": "stripe_event_id",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.event.id }}"
+            },
+            {
+              "fieldId": "stripe_session_id",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.session_id }}"
+            },
+            {
+              "fieldId": "amount_total",
+              "fieldValue": "={{ Math.round(($('Code - Verify HMAC Signature').first().json.event.data.object.amount_total || 0) / 100) }}"
+            },
+            {
+              "fieldId": "currency",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.event.data.object.currency || 'usd' }}"
+            },
+            {
+              "fieldId": "plan_tier",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.plan_tier }}"
+            },
+            {
+              "fieldId": "status",
+              "fieldValue": "={{ $('Code - Verify HMAC Signature').first().json.event.data.object.payment_status || 'paid' }}"
+            }
+          ]
+        }
+      },
+      "id": "17d39939-7df9-4230-8750-b19b72fc817e",
+      "name": "Supabase - Log Payment Transaction1",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        992,
+        0
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Supabase - Update User Subscription": {
+      "main": [
+        [
+          {
+            "node": "Supabase - Log Payment Transaction1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase - Upgrade Account Plan to Pro1": {
+      "main": [
+        [
+          {
+            "node": "Supabase - Update User Subscription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase - Approve Pending Upgrade Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond - 200 Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Create Checkout": {
+      "main": [
+        [
+          {
+            "node": "Set - Server Side Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Server Side Pricing": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Create Stripe Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Create Stripe Session": {
+      "main": [
+        [
+          {
+            "node": "Respond - Checkout URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Stripe Listener": {
+      "main": [
+        [
+          {
+            "node": "Code - Verify HMAC Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Verify HMAC Signature": {
+      "main": [
+        [
+          {
+            "node": "IF - Signature Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Signature Valid?": {
+      "main": [
+        [
+          {
+            "node": "IF - Checkout Paid?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - 401 Invalid Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Checkout Paid?": {
+      "main": [
+        [
+          {
+            "node": "Supabase - Upgrade Account Plan to Pro1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - 200 Safe Ignore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase - Log Payment Transaction1": {
+      "main": [
+        [
+          {
+            "node": "Supabase - Approve Pending Upgrade Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aa19d60d-32ad-437b-8652-71b54f2e9ff9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb9ee33507a3a960db3972f13487a0d8bcbc680c8f4af81a7304449a4fa6efab"
+  },
+  "nodeGroups": [],
+  "id": "ue9LYnNtxfJDtWdi",
+  "tags": []
+}

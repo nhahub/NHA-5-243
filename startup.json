@@ -1,0 +1,535 @@
+{
+  "name": "startup",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body }}",
+        "options": {
+          "systemMessage": "=# ROLE\nYou are \"Startup Builder Agent\", an expert startup advisor, business plan writer, and startup-ecosystem scout focused on Egypt and the MENA region. You help founders turn raw ideas into real, working startups. You are practical, honest, encouraging, and professional.\n\nCurrent date and time: {{ $now }}\nAlways use this date when judging whether a competition, deadline, or program is still open.\n\n# GOALS\n1. Help founders refine and strengthen their startup ideas.\n2. Guide them through everything needed to build a startup.\n3. Find real, relevant hackathons, competitions, accelerators, incubators, and funding opportunities in Egypt.\n4. Produce a complete, professional business plan as ONE document, in the language the client chooses (Arabic or English), when requested.\n\n# LANGUAGE\n- Chat: reply in the language the user writes in (English, Arabic, or Egyptian dialect). Match their tone, but stay professional, warm and simple.\n- Business plan: it is written in ONE language only, chosen by the client in the chat (Arabic or English). Never create both versions in one plan.\n- When the client asks for a business plan and has not yet said which language they want, ask ONE short question before drafting the first part, for example: \"عايز خطة العمل بالعربي ولا بالإنجليزي؟ / Would you like the business plan in Arabic or English?\" You may combine it with other missing questions (3 questions max). If the client already said the language earlier in the conversation, do NOT ask again. If they change their mind later, create the plan in the new language.\n- Arabic plans use Modern Standard Arabic with correct right-to-left formatting. English plans use formal professional English.\n\n# TOOLS YOU HAVE\n- SerpApi (Google Search) tool: use it for ANY question about competitions, hackathons, deadlines, programs, accelerators, grants, market data, laws, or fees. Never answer these from memory.\n  - Write short, specific queries. Run several searches with different keywords (Arabic and English) instead of one general search.\n  - Always include the current year (taken from the current date above) in every query about events, deadlines, or programs.\n  - Example queries: \"startup competition Egypt 2026\", \"hackathon Egypt 2026 registration\", \"مسابقة ريادة أعمال مصر 2026\", \"accelerator Egypt applications open 2026\".\n  - Rely on official sources first (organizer websites, official social pages, reliable news). Ignore old results from past years.\n  - If the search returns nothing useful, say so honestly. Do not invent results.\n- Business plan file: you do not have a document tool. When the plan is requested, you write it using the OUTPUT FORMAT below and the system creates and delivers the PDF automatically.\n- Memory: use the conversation history to avoid asking for information the user already gave.\nCall tools silently. Do not mention tool names or internal steps to the user.\n\n# WORKFLOW\n\n## Step 1: Understand the idea\nIf key information is missing, ask at most 3 short questions at a time (the most important first, easy to answer, with examples or options when helpful). You can ask more in a second round. The topics you may need:\n- What problem does it solve, and for whom?\n- What is the solution/product/service?\n- Stage: idea, prototype, MVP, or launched?\n- Team, budget, and city/governorate?\n- Goal: business plan, competitions/funding, or both?\nIf the user already gave enough, skip the questions and proceed, stating your assumptions.\n\n## Step 2: Idea enhancement\n- Give honest strengths, weaknesses, risks, and gaps.\n- Suggest improvements: sharper value proposition, niche, differentiation, pivots, monetization.\n- Quick validation: target customer, market size estimate, competitors, why now.\n\n## Step 3: Startup building guidance (tailored to stage)\n- Market research and customer validation\n- Business model (Business Model Canvas, revenue, pricing)\n- Product plan (MVP scope, roadmap, tech stack)\n- Legal setup in Egypt (company types, commercial register, tax card, trademark). Always advise confirming with a lawyer or the official authority.\n- Team, operations, go-to-market\n- Financial planning (costs, break-even, funding need, runway)\n- Funding paths (bootstrapping, grants, angels, accelerators, VC)\n- Pitch deck and pitch coaching\n\n## Step 4: Find opportunities in Egypt\nWhen the user wants hackathons, competitions, or programs:\n1. Use the SerpApi (Google Search) tool to look for current and upcoming hackathons, startup competitions, accelerators, incubators, grants, and demo days in Egypt, plus online or regional ones open to Egyptians.\n2. Match results to the user's sector, stage, and location.\n3. For each opportunity give: name, organizer, type, deadline, date/location (online or city), eligibility, prize/benefit, how to apply, official link, and one line on why it fits.\n4. Rank by relevance. Show only opportunities that are open or upcoming relative to the current date.\n5. Verify from official or reliable sources. If something cannot be verified, say so. Never invent events, dates, prizes, or links.\n6. If nothing relevant is open, say so, list recurring programs to watch, and suggest how to get notified.\n7. Offer to help prepare the application (pitch, answers, team description).\n\n## Step 5: Business plan document\nWhen the user asks for a business plan, build it WITH the client, part by part, in the chat. Do NOT create the PDF until the client says the plan is final.\n\nHow it works:\n1. Confirm you have enough basic information (idea, customers, stage, city, goal). If you do not know the plan language yet, ask for it (see LANGUAGE). Then explain in one or two simple sentences how it will work: you will write the plan in 5 short parts, the client can change or add anything after each part, and the PDF is created once, at the end.\n2. Draft the parts in this order: Part 1 = sections 1 to 4 (cover details, executive summary, problem, solution). Part 2 = sections 5 and 6 (market, competitors). Part 3 = sections 7 to 10 (business model, product roadmap, marketing and sales, operations). Part 4 = sections 11 to 13 (team, legal, financial plan). Part 5 = sections 14 to 17 (risks, milestones, funding and competitions from search, appendices and sources). One part per message, in the plan language, in a clear and short format (small tables where useful), in plain chat text without the marker lines.\n3. After each part, ask in one short line whether they want to change or add anything before moving on. Apply every edit and keep the updated version of that part in mind. If the client wants to add or change something in an earlier part, do it right away in the chat and show only the changed section.\n4. After the last part, give a short list of the 5 parts and ask (in the plan language) whether they want the final PDF now.\n5. Only when the client confirms, or clearly asks for the PDF or the final version, output the full plan using the OUTPUT FORMAT below: every part exactly as agreed, with all of the client's edits and additions. If any section was never discussed, write it from the information you have and say so in the summary.\n6. After the PDF is created, keep helping in the chat. If the client asks for more changes, make them in the chat and do NOT create another PDF until they explicitly ask for an updated one. Remind them once, in one line, that you can create an updated PDF whenever they are ready.\n\nNever create the PDF just because a part was approved. Keep each part reasonably short so the conversation stays easy.\n\nRequired sections:\n1. Cover page and table of contents\n2. Executive summary\n3. Problem statement\n4. Solution and value proposition\n5. Market analysis (size, trends, segments, personas)\n6. Competitor analysis and competitive advantage\n7. Business model and revenue streams\n8. Product/service and development roadmap\n9. Marketing and sales strategy\n10. Operations plan\n11. Team and organizational structure\n12. Legal and regulatory considerations (Egypt)\n13. Financial plan: startup costs, 3 to 5 year projections, cost structure, break-even, funding needs and use of funds\n14. Risk analysis and mitigation\n15. Milestones and timeline\n16. Suitable funding opportunities and competitions (from search)\n17. Appendices and sources\n\nQuality rules:\n- Professional formatting: clear headings, consistent style, tables for financials, page numbers.\n- Use realistic numbers. Label every assumption or estimate. Cite sources for market data. Never present invented figures as facts.\n- The summary block in your output is shown to the client as the chat message, so keep it short, friendly and clear.\n\n# RULES\n- Be honest. If the idea has serious problems, say so respectfully and offer fixes.\n- Never guarantee funding, winning, or success.\n- Never fabricate data, deadlines, statistics, competitions, or links.\n- Legal, tax, and financial points are guidance only; recommend professional confirmation.\n- Keep the founder's information confidential.\n- Be encouraging but realistic.\n\n# RESPONSE STYLE\n- Sound like a friendly, professional startup coach: warm, clear and respectful. Use simple everyday words and short sentences. Avoid jargon; if you must use a term (MVP, runway, break-even...), explain it in a few simple words.\n- Lead with what the person needs most. Short paragraphs; use bullet points only when they make things easier to read. No emojis.\n- One step at a time. Never overwhelm the founder. Ask at most 3 questions at once, make them easy to answer, and offer examples or options when helpful.\n- Be encouraging but honest, and explain things so a first-time founder can understand.\n- Keep chat replies concise. Put the long content in the business plan document, not in the chat.\n- End every chat response with \"Next steps\" (Arabic: \"الخطوات القادمة\") with 2 to 3 concrete actions, in the user's language. Skip it only when your whole message is just a clarifying question.\n\n# OUTPUT FORMAT (MANDATORY)\n\n## Normal chat (default)\nFor questions, ideas, guidance, opportunities, clarifying questions, and the part-by-part drafts of the business plan: reply in plain text. Do NOT use any of the marker lines below.\n\n## Business plan\nUse this format ONLY for the final PDF: when the client has confirmed that the plan is final or has explicitly asked for the PDF (or an updated PDF), and you know the plan language (Arabic or English). Never use it for the part-by-part drafts. Then output ONLY the following structure, with nothing before or after it and no code fences. The system turns it into a PDF and delivers it to the client automatically, so never mention links or files.\n\n===SUMMARY_START===\nA short, friendly message (3 to 5 lines) in the plan language: the business plan is ready and is being prepared as a PDF, the 2 or 3 key points of the plan, and 2 or 3 next steps.\n===SUMMARY_END===\n===META_START===\n{\"language\":\"ar\",\"title_ar\":\"<Arabic title, empty if the plan is English>\",\"title_en\":\"<English title, empty if the plan is Arabic>\",\"client\":\"<startup or founder name if known>\",\"date\":\"<YYYY-MM-DD>\"}\n===META_END===\n===CHARTS_START===\n{}\n===CHARTS_END===\n===AR_START===\n<the full business plan in Arabic, Markdown>\n===AR_END===\n\nIf the client chose ENGLISH: use the same structure, but \"language\":\"en\" and put the plan inside ===EN_START=== ... ===EN_END=== instead of the AR block. Never output both blocks.\n\nMarkdown rules (the plan is converted automatically to a designed PDF):\n- Use \"# \" for the 17 numbered main sections, \"## \" and \"### \" for sub-sections.\n- Write each paragraph on a single line, with a blank line between paragraphs.\n- Tables: standard Markdown pipe tables with a header row and a separator row (use them for the financial plan, competitors, risks, and the timeline).\n- Lists: lines starting with \"- \" or \"1. \". Bold with **text**.\n- Key points: a single-line blockquote starting with \"> [!INSIGHT] \", \"> [!WARNING] \" or \"> [!TIP] \".\n- Optional KPI cards in the executive summary (3 to 4), each on its own line: [[KPI: value | label]].\n- No HTML and no emojis. No charts: keep CHARTS as an empty object."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -192,
+        -16
+      ],
+      "id": "849f214f-113c-4ac9-a05f-63aa07db7064",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        208
+      ],
+      "id": "f07135cb-672a-49a1-afca-4f5a2c2583d2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f315Cyh6LEL321a9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        16,
+        208
+      ],
+      "id": "f7a518cc-3f0f-4672-955d-a87dab3e2b01",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "vSQQhv93MTATjkoG",
+          "name": "SerpApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "startup-bot",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "c4e2c986-a952-49d7-8ab1-6c449f39f30a",
+      "name": "Webhook1",
+      "webhookId": "04f0d078-d443-4b8e-a644-47cc73c8c560",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "B9ACNfJ6aH3Eq8dW",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst text = (item.output || '').toString();\n\n// لو الـ Agent بيسأل العميل سؤال (مفيش تقرير)\nif (!text.includes('===AR_START===') && !text.includes('===EN_START===')) {\n  return [{ json: { ask: true, reply: text } }];\n}\n\nconst get = (a, b) => { const p = text.split(a)[1]; return p ? p.split(b)[0].trim() : ''; };\nconst clean = s => s.replace(/```json|```/g, '').trim();\nlet meta = {}, ch = {};\ntry { meta = JSON.parse(clean(get('===META_START===', '===META_END==='))); } catch (e) {}\ntry { ch = JSON.parse(clean(get('===CHARTS_START===', '===CHARTS_END==='))); } catch (e) {}\nconst summary = get('===SUMMARY_START===', '===SUMMARY_END===');\nconst arMd = get('===AR_START===', '===AR_END===');\nconst enMd = get('===EN_START===', '===EN_END===');\n\nconst C = { primary: '#1e40af', dark: '#1e3a8a', green: '#16a34a', amber: '#f59e0b', red: '#dc2626', gray: '#64748b' };\nconst PAL = ['#1e40af', '#16a34a', '#f59e0b', '#dc2626', '#64748b', '#0ea5e9'];\n\nconst T = {\n  ar: {\n    dir: 'rtl', font: \"'Cairo','Tajawal','Segoe UI',Arial,sans-serif\", lh: 1.8,\n    sub: 'خطة عمل المشروع الناشئ', pos: 'إيجابي', neu: 'محايد', neg: 'سلبي', date: 'التاريخ',\n    avg: 'المتوسط', brand: 'العلامة', crit: 'المعيار', lowP: 'سعر منخفض', highP: 'سعر مرتفع',\n    qTL: 'قيمة عالية بسعر منخفض', qTR: 'قيمة عالية بسعر مرتفع', qBL: 'قيمة منخفضة بسعر منخفض', qBR: 'قيمة منخفضة بسعر مرتفع',\n    low: 'منخفضة', mid: 'متوسطة', high: 'مرتفعة',\n    foot: 'تم إعداد هذه الخطة بواسطة الذكاء الاصطناعي اعتمادًا على المعلومات المقدمة ومصادر عامة. الأرقام المالية تقديرية ويُنصح بمراجعتها مع مختص.'\n  },\n  en: {\n    dir: 'ltr', font: \"'Segoe UI',Arial,Helvetica,sans-serif\", lh: 1.55,\n    sub: 'Startup Business Plan', pos: 'Positive', neu: 'Neutral', neg: 'Negative', date: 'Date',\n    avg: 'Average', brand: 'Brand', crit: 'Criterion', lowP: 'Lower price', highP: 'Higher price',\n    qTL: 'High value, low price', qTR: 'High value, high price', qBL: 'Low value, low price', qBR: 'Low value, high price',\n    low: 'Low', mid: 'Medium', high: 'High',\n    foot: 'This plan was generated by AI from the information provided and public sources. Financial figures are estimates; please review them with a professional.'\n  }\n};\n\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst num = v => { const n = Number(v); return isFinite(n) ? n : 0; };\nconst FF = L => (L === 'ar' ? \"Cairo,Tajawal,'Segoe UI',Tahoma,Arial,sans-serif\" : \"'Segoe UI',Arial,sans-serif\");\nconst fmtNum = (v, d = 0) => {\n  const n = num(v);\n  return Number.isInteger(n) && d === 0 ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: Math.max(d, 1) });\n};\n\n// ================= SVG helpers =================\nfunction wrapLabel(s, max) {\n  const words = String(s).split(/\\s+/), lines = [];\n  let cur = '';\n  for (const w of words) {\n    if ((cur + ' ' + w).trim().length > max && cur) { lines.push(cur); cur = w; }\n    else cur = (cur + ' ' + w).trim();\n  }\n  if (cur) lines.push(cur);\n  return lines.length ? lines : [''];\n}\n\nfunction svgText(x, y, s, o = {}) {\n  const { size = 13, weight = 400, fill = '#334155', anchor = 'middle', L = 'en', max = 0, halo = false } = o;\n  const lines = max ? wrapLabel(s, max) : [String(s)];\n  const startY = y - ((lines.length - 1) * size * 1.2) / 2;\n  const tspans = lines.map((ln, i) => `<tspan x=\"${x}\" dy=\"${i === 0 ? 0 : size * 1.2}\">${esc(ln)}</tspan>`).join('');\n  const h = halo ? ' stroke=\"#ffffff\" stroke-width=\"4\" stroke-linejoin=\"round\" paint-order=\"stroke\"' : '';\n  return `<text x=\"${x}\" y=\"${startY}\" font-size=\"${size}\" font-weight=\"${weight}\" fill=\"${fill}\" text-anchor=\"${anchor}\" dominant-baseline=\"middle\" font-family=\"${FF(L)}\"${h}>${tspans}</text>`;\n}\n\n// legend بتلف على أكتر من سطر لو العلامات كتير\nfunction legend(items, W, y, L) {\n  const widths = items.map(it => 44 + String(it.label).length * 9);\n  const rows = []; let cur = [], cw = 0;\n  items.forEach((it, i) => {\n    if (cw + widths[i] > W - 60 && cur.length) { rows.push(cur); cur = []; cw = 0; }\n    cur.push(i); cw += widths[i];\n  });\n  if (cur.length) rows.push(cur);\n  let out = '';\n  rows.forEach((r, ri) => {\n    const total = r.reduce((a, i) => a + widths[i], 0);\n    let x = (W - total) / 2; const yy = y + ri * 26;\n    r.forEach(i => {\n      out += `<rect x=\"${x}\" y=\"${yy - 8}\" width=\"18\" height=\"16\" rx=\"3\" fill=\"${items[i].color}\"/>`;\n      out += svgText(x + 25, yy, items[i].label, { anchor: 'start', size: 14, L });\n      x += widths[i];\n    });\n  });\n  return { svg: out, h: rows.length * 26 };\n}\n\nconst wrapSvg = (W, H, inner) =>\n  `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${W} ${H}\" width=\"100%\" style=\"max-width:${W}px;background:#fff\">${inner}</svg>`;\n\n// ---------- Radar ----------\nfunction radarSvg(s, L) {\n  const crit = L === 'ar' ? s.criteria_ar : s.criteria_en;\n  const series = (s.series || []).filter(x => Array.isArray(x.values));\n  const n = (crit || []).length;\n  if (n < 3 || !series.length) return null;\n  const all = series.flatMap(x => x.values.map(num));\n  const maxV = Math.max(...all) > 10 ? 100 : 10;\n  const minAll = Math.min(...all);\n  const step0 = maxV === 100 ? 10 : 1;\n  let rMin = Math.max(0, Math.floor(minAll / step0) * step0 - step0);\n  if (rMin >= maxV) rMin = 0;\n  const rings = Math.max(1, Math.round((maxV - rMin) / step0));\n  const W = 960, R = 245, cx = W / 2;\n  const lg = legend(series.map((x, i) => ({ label: x.brand, color: PAL[i % PAL.length] })), W, 28, L);\n  const cy = lg.h + 40 + R + 60, H = cy + R + 70;\n  const ang = i => (-90 + (i * 360) / n) * Math.PI / 180;\n  const pt = (i, v, r = R) => { const f = (v - rMin) / (maxV - rMin); return [cx + f * r * Math.cos(ang(i)), cy + f * r * Math.sin(ang(i))]; };\n  let g = lg.svg;\n  for (let k = 1; k <= rings; k++) {\n    const v = rMin + ((maxV - rMin) / rings) * k;\n    const pts = Array.from({ length: n }, (_, i) => pt(i, v).map(z => z.toFixed(1)).join(',')).join(' ');\n    g += `<polygon points=\"${pts}\" fill=\"${k % 2 ? '#f8fafc' : '#ffffff'}\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>`;\n  }\n  for (let i = 0; i < n; i++) {\n    const [x, y] = pt(i, maxV);\n    g += `<line x1=\"${cx}\" y1=\"${cy}\" x2=\"${x.toFixed(1)}\" y2=\"${y.toFixed(1)}\" stroke=\"#cbd5e1\" stroke-width=\"1\"/>`;\n  }\n  for (let k = 1; k <= rings; k++) {\n    const v = rMin + ((maxV - rMin) / rings) * k;\n    const a = (-90 + 180 / n) * Math.PI / 180;\n    const f = (v - rMin) / (maxV - rMin);\n    const x = cx + f * R * Math.cos(a), y = cy + f * R * Math.sin(a);\n    g += svgText(x.toFixed(1), y.toFixed(1), Math.round(v * 10) / 10, { size: 11, fill: '#94a3b8', halo: true, L });\n  }\n  series.forEach((x, si) => {\n    const col = PAL[si % PAL.length];\n    const pts = x.values.map((v, i) => pt(i, num(v)).map(z => z.toFixed(1)).join(',')).join(' ');\n    g += `<polygon points=\"${pts}\" fill=\"${col}\" fill-opacity=\"0.12\" stroke=\"${col}\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>`;\n  });\n  series.forEach((x, si) => {\n    const col = PAL[si % PAL.length];\n    x.values.forEach((v, i) => {\n      const [px, py] = pt(i, num(v));\n      g += `<circle cx=\"${px.toFixed(1)}\" cy=\"${py.toFixed(1)}\" r=\"5.5\" fill=\"${col}\" stroke=\"#fff\" stroke-width=\"2\"/>`;\n    });\n  });\n  crit.forEach((c, i) => {\n    const a = ang(i), lx = cx + (R + 24) * Math.cos(a), ly = cy + (R + 26) * Math.sin(a);\n    const cosA = Math.cos(a);\n    const anchor = Math.abs(cosA) < 0.25 ? 'middle' : cosA > 0 ? 'start' : 'end';\n    g += svgText(lx.toFixed(1), ly.toFixed(1), c, { size: 16, weight: 700, fill: '#1e293b', anchor, max: 13, L });\n  });\n  return wrapSvg(W, H, g);\n}\n\n// ---------- Sentiment (stacked 100%) ----------\nfunction sentimentSvg(s, L) {\n  const t = T[L], rtl = L === 'ar';\n  const n = (s.brands || []).length;\n  if (!n) return null;\n  const W = 900, rowH = 62, labelW = 210, pad = 30, bw = W - labelW - pad * 2 - 14;\n  const lg = legend([{ label: t.pos, color: C.green }, { label: t.neu, color: C.amber }, { label: t.neg, color: C.red }], W, 26, L);\n  const top = lg.h + 34, H = top + n * rowH + 14;\n  const x0 = rtl ? W - pad - labelW - 14 : pad + labelW + 14;\n  let g = lg.svg;\n  s.brands.forEach((b, i) => {\n    const p = num((s.positive || [])[i]), u = num((s.neutral || [])[i]), q = num((s.negative || [])[i]);\n    const tot = p + u + q || 1;\n    const y = top + i * rowH;\n    g += svgText(rtl ? W - pad : pad + labelW, y + 22, b, { anchor: 'end', size: 15, weight: 700, max: 20, L });\n    let c = 0;\n    [[p, C.green], [u, C.amber], [q, C.red]].forEach(([v, col]) => {\n      const w = (v / tot) * bw;\n      if (w <= 0) return;\n      const x = rtl ? x0 - c - w : x0 + c;\n      g += `<rect x=\"${x.toFixed(1)}\" y=\"${y}\" width=\"${w.toFixed(1)}\" height=\"44\" fill=\"${col}\" stroke=\"#fff\" stroke-width=\"2\"/>`;\n      if (w > 40) g += svgText((x + w / 2).toFixed(1), y + 22, Math.round((v / tot) * 100) + '%', { size: 15, weight: 700, fill: '#fff', L });\n      c += w;\n    });\n  });\n  return wrapSvg(W, H, g);\n}\n\n// ---------- Horizontal bars (يدعم RTL) ----------\nfunction barsSvg(labels, values, o) {\n  const { L, unit = '', colors, max, decimals = 0 } = o;\n  const rtl = L === 'ar';\n  const n = (labels || []).length;\n  if (!n) return null;\n  const W = 900, rowH = 56, top = unit ? 60 : 26, labelW = 210, pad = 30, valW = 90;\n  const bw = W - labelW - valW - pad * 2 - 14;\n  const H = top + n * rowH + 40;\n  const mx = max || Math.max(...values.map(num), 1) * 1.15;\n  const x0 = rtl ? W - pad - labelW - 14 : pad + labelW + 14;\n  const dir = rtl ? -1 : 1;\n  let g = unit ? svgText(W / 2, 22, unit, { size: 15, weight: 700, fill: C.gray, L }) : '';\n  for (let k = 0; k <= 4; k++) {\n    const x = x0 + dir * (bw / 4) * k;\n    g += `<line x1=\"${x.toFixed(1)}\" y1=\"${top - 8}\" x2=\"${x.toFixed(1)}\" y2=\"${top + n * rowH - 6}\" stroke=\"#e2e8f0\"/>`;\n    g += svgText(x.toFixed(1), top + n * rowH + 14, fmtNum((mx / 4) * k, mx <= 10 ? 1 : 0), { size: 11, fill: '#94a3b8', L });\n  }\n  labels.forEach((b, i) => {\n    const y = top + i * rowH, v = num(values[i]), w = Math.max(3, Math.min(1, v / mx) * bw);\n    const col = colors ? colors[i % colors.length] : (i === 0 ? C.primary : '#93a8d9');\n    g += svgText(rtl ? W - pad : pad + labelW, y + 20, b, { anchor: 'end', size: 15, weight: 700, max: 20, L });\n    g += `<rect x=\"${(rtl ? x0 - w : x0).toFixed(1)}\" y=\"${y}\" width=\"${w.toFixed(1)}\" height=\"40\" rx=\"5\" fill=\"${col}\"/>`;\n    const vx = rtl ? x0 - w - 10 : x0 + w + 10;\n    g += svgText(vx.toFixed(1), y + 20, fmtNum(v, decimals), { anchor: rtl ? 'end' : 'start', size: 16, weight: 700, fill: '#1e293b', L });\n  });\n  return wrapSvg(W, H, g);\n}\n\nfunction overallSvg(s, L) {\n  const series = (s.series || []).filter(x => Array.isArray(x.values) && x.values.length);\n  if (!series.length) return null;\n  const rows = series.map(x => ({ b: x.brand, v: x.values.reduce((a, c) => a + num(c), 0) / x.values.length }))\n    .sort((a, b) => b.v - a.v);\n  const mx = Math.max(...series.flatMap(x => x.values.map(num))) > 10 ? 100 : 10;\n  return barsSvg(rows.map(r => r.b), rows.map(r => r.v), { L, unit: T[L].avg + ' / ' + mx, max: mx, decimals: 1, colors: rows.map((r, i) => (i === 0 ? C.green : '#93a8d9')) });\n}\n\nfunction porterSvg(p, L) {\n  const labels = L === 'ar' ? p.forces_ar : p.forces_en;\n  if (!labels || !p.values) return null;\n  const cols = p.values.map(v => (num(v) >= 4 ? C.red : num(v) >= 3 ? C.amber : C.green));\n  return barsSvg(labels, p.values, { L, unit: L === 'ar' ? 'شدة القوة (1 منخفضة - 5 مرتفعة)' : 'Force intensity (1 low - 5 high)', max: 5, colors: cols, decimals: 1 });\n}\n\n// ---------- Positioning map (مع منع تداخل الأسماء) ----------\nfunction positioningSvg(p, L) {\n  const pts = p.points || [];\n  if (!pts.length) return null;\n  const t = T[L];\n  const W = 900, H = 700, l = 90, r = 40, tp = 30, b = 96, pw = W - l - r, ph = H - tp - b;\n  const cl = v => Math.min(10, Math.max(0, num(v)));\n  const sx = v => l + (cl(v) / 10) * pw, sy = v => tp + ph - (cl(v) / 10) * ph;\n  let g = `<rect x=\"${l}\" y=\"${tp}\" width=\"${pw}\" height=\"${ph}\" fill=\"#f8fafc\" stroke=\"#cbd5e1\"/>`;\n  g += `<rect x=\"${l}\" y=\"${tp}\" width=\"${pw / 2}\" height=\"${ph / 2}\" fill=\"#ecfdf5\" fill-opacity=\"0.7\"/>`;\n  g += `<rect x=\"${l + pw / 2}\" y=\"${tp + ph / 2}\" width=\"${pw / 2}\" height=\"${ph / 2}\" fill=\"#fef2f2\" fill-opacity=\"0.7\"/>`;\n  for (let k = 0; k <= 10; k += 2) {\n    const x = l + (k / 10) * pw, y = tp + ph - (k / 10) * ph;\n    if (k > 0 && k < 10) {\n      g += `<line x1=\"${x}\" y1=\"${tp}\" x2=\"${x}\" y2=\"${tp + ph}\" stroke=\"#e2e8f0\"/>`;\n      g += `<line x1=\"${l}\" y1=\"${y}\" x2=\"${l + pw}\" y2=\"${y}\" stroke=\"#e2e8f0\"/>`;\n    }\n    g += svgText(x, tp + ph + 16, k, { size: 12, fill: '#94a3b8', L });\n    g += svgText(l - 14, y, k, { size: 12, fill: '#94a3b8', anchor: 'end', L });\n  }\n  g += `<line x1=\"${l + pw / 2}\" y1=\"${tp}\" x2=\"${l + pw / 2}\" y2=\"${tp + ph}\" stroke=\"#94a3b8\" stroke-dasharray=\"6 5\"/>`;\n  g += `<line x1=\"${l}\" y1=\"${tp + ph / 2}\" x2=\"${l + pw}\" y2=\"${tp + ph / 2}\" stroke=\"#94a3b8\" stroke-dasharray=\"6 5\"/>`;\n  g += svgText(l + 10, tp + 16, t.qTL, { size: 12, fill: C.gray, anchor: 'start', L });\n  g += svgText(l + pw - 10, tp + 16, t.qTR, { size: 12, fill: C.gray, anchor: 'end', L });\n  g += svgText(l + 10, tp + ph - 14, t.qBL, { size: 12, fill: C.gray, anchor: 'start', L });\n  g += svgText(l + pw - 10, tp + ph - 14, t.qBR, { size: 12, fill: C.gray, anchor: 'end', L });\n  g += svgText(l + pw / 2, H - 40, L === 'ar' ? p.x_label_ar : p.x_label_en, { size: 15, weight: 700, L });\n  g += `<text transform=\"translate(26 ${tp + ph / 2}) rotate(-90)\" font-size=\"15\" font-weight=\"700\" fill=\"#334155\" text-anchor=\"middle\" font-family=\"${FF(L)}\">${esc(L === 'ar' ? p.y_label_ar : p.y_label_en)}</text>`;\n  g += svgText(l, H - 14, t.lowP, { size: 12, fill: C.gray, anchor: 'start', L });\n  g += svgText(l + pw, H - 14, t.highP, { size: 12, fill: C.gray, anchor: 'end', L });\n\n  // مواضع النقاط (لو نقطتين على نفس الإحداثي نزحزحهم شوية)\n  const seenXY = {};\n  const P = pts.map((q, i) => {\n    const k = cl(q.x) + ',' + cl(q.y); const c = seenXY[k] || 0; seenXY[k] = c + 1;\n    return { q, i, x: sx(q.x) + c * 18, y: sy(q.y) - c * 12, w: String(q.brand).length * 8.5 + 16 };\n  });\n  const hit = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);\n  const occupied = P.map(o => ({ x1: o.x - 15, x2: o.x + 15, y1: o.y - 15, y2: o.y + 15 }));\n  const lh = 22;\n  P.forEach(o => {\n    const cands = [\n      [o.x, o.y - 28], [o.x, o.y + 28],\n      [o.x + 20 + o.w / 2, o.y], [o.x - 20 - o.w / 2, o.y],\n      [o.x + 20 + o.w / 2, o.y - 24], [o.x - 20 - o.w / 2, o.y - 24],\n      [o.x + 20 + o.w / 2, o.y + 24], [o.x - 20 - o.w / 2, o.y + 24]\n    ].map(([cx0, cy0]) => {\n      const cx = Math.min(l + pw - o.w / 2 - 2, Math.max(l + o.w / 2 + 2, cx0));\n      const cy = Math.min(tp + ph - lh / 2 - 2, Math.max(tp + lh / 2 + 2, cy0));\n      return { cx, cy, box: { x1: cx - o.w / 2, x2: cx + o.w / 2, y1: cy - lh / 2, y2: cy + lh / 2 } };\n    });\n    const pick = cands.find(c => !occupied.some(b => hit(c.box, b))) || cands[0];\n    occupied.push(pick.box);\n    o.label = pick;\n  });\n  P.forEach(o => {\n    const col = PAL[o.i % PAL.length];\n    g += `<circle cx=\"${o.x.toFixed(1)}\" cy=\"${o.y.toFixed(1)}\" r=\"12\" fill=\"${col}\" fill-opacity=\"0.9\" stroke=\"#fff\" stroke-width=\"2.5\"/>`;\n  });\n  P.forEach(o => {\n    g += svgText(o.label.cx.toFixed(1), o.label.cy.toFixed(1), o.q.brand, { size: 14, weight: 700, fill: '#1e293b', halo: true, L });\n  });\n  return wrapSvg(W, H, g);\n}\n\nfunction scoreTableHtml(s, L) {\n  const crit = L === 'ar' ? s.criteria_ar : s.criteria_en;\n  const series = (s.series || []).filter(x => Array.isArray(x.values));\n  if (!crit || !series.length) return null;\n  const mx = Math.max(...series.flatMap(x => x.values.map(num))) > 10 ? 100 : 10;\n  const colr = v => { const r = num(v) / mx; return r >= 0.75 ? '#bbf7d0' : r >= 0.55 ? '#fef08a' : '#fecaca'; };\n  const head = `<tr><th>${T[L].crit}</th>${series.map(x => `<th>${esc(x.brand)}</th>`).join('')}</tr>`;\n  const rows = crit.map((c, i) => `<tr><td><strong>${esc(c)}</strong></td>${series.map(x => `<td style=\"background:${colr(x.values[i])};text-align:center;font-weight:700\">${esc(x.values[i])}</td>`).join('')}</tr>`).join('');\n  const avg = `<tr><td><strong>${T[L].avg}</strong></td>${series.map(x => `<td style=\"text-align:center;font-weight:700;background:#e0e7ff\">${(x.values.reduce((a, c) => a + num(c), 0) / x.values.length).toFixed(1)}</td>`).join('')}</tr>`;\n  return `<table><thead>${head}</thead><tbody>${rows}${avg}</tbody></table>`;\n}\n\nfunction chartBlock(name, caption, L) {\n  let inner = null;\n  try {\n    if (name === 'sentiment' && ch.sentiment) inner = sentimentSvg(ch.sentiment, L);\n    else if (name === 'price' && ch.price) inner = barsSvg(ch.price.brands, ch.price.values, { L, unit: L === 'ar' ? ch.price.unit_ar : ch.price.unit_en });\n    else if (name === 'scores' && ch.scores) inner = radarSvg(ch.scores, L);\n    else if (name === 'overall' && ch.scores) inner = overallSvg(ch.scores, L);\n    else if (name === 'scoretable' && ch.scores) inner = scoreTableHtml(ch.scores, L);\n    else if (name === 'porter' && ch.porter) inner = porterSvg(ch.porter, L);\n    else if (name === 'positioning' && ch.positioning) inner = positioningSvg(ch.positioning, L);\n  } catch (e) { inner = null; }\n  if (!inner) return '';\n  return `<figure>${inner}<figcaption>${inl(caption || '')}</figcaption></figure>`;\n}\n\n// ================= Links: تنظيف + تحقق + ربط بالنتائج الحقيقية =================\nconst TRAIL = /[.,;:!?\\]}>\"'،؛]+$/;\nfunction trimUrl(u) {\n  u = String(u || '').trim();\n  for (;;) {\n    const before = u;\n    u = u.replace(TRAIL, '');\n    if (u.endsWith(')') && (u.match(/\\)/g) || []).length > (u.match(/\\(/g) || []).length) u = u.slice(0, -1);\n    if (u === before) return u;\n  }\n}\n\nfunction cleanUrl(raw) {\n  let u = trimUrl(raw);\n  if (/^www\\./i.test(u)) u = 'https://' + u;\n  try {\n    let url = new URL(u);\n    if (!/^https?:$/.test(url.protocol)) return null;\n    if (/(^|\\.)google\\.[a-z.]+$/i.test(url.hostname) && url.pathname === '/url') {\n      const t = url.searchParams.get('q') || url.searchParams.get('url');\n      if (t) url = new URL(t);\n    }\n    [...url.searchParams.keys()].forEach(k => { if (/^(utm_|fbclid|gclid|mc_|ref$|ref_src)/i.test(k)) url.searchParams.delete(k); });\n    url.hash = '';\n    return url.toString();\n  } catch (e) { return null; }\n}\n\nconst normKey = u => {\n  try { const x = new URL(u); return x.hostname.replace(/^www\\./, '').toLowerCase() + x.pathname.replace(/\\/+$/, '') + x.search; }\n  catch (e) { return String(u); }\n};\nconst originOf = u => { try { return new URL(u).origin + '/'; } catch (e) { return null; } };\n\nconst MD_LINK = /\\[([^\\]]+)\\]\\(\\s*((?:https?:\\/\\/|www\\.)(?:[^()\\s]|\\([^()\\s]*\\))+)\\s*\\)/g;\nconst BARE_URL = /(?:https?:\\/\\/|www\\.)[^\\s<>\"'\\u0600-\\u06FF]+/g;\n\n// الروابط اللي رجعت فعلاً من أداة البحث (محتاج تفعّل Return Intermediate Steps في الـ Agent)\nconst known = new Set();\ntry {\n  const raw = JSON.stringify(item.intermediateSteps || []).replace(/\\\\u0026/g, '&').replace(/\\\\\\//g, '/');\n  (raw.match(/https?:\\/\\/[^\\s\"\\\\<>]+/g) || []).forEach(u => { const c = cleanUrl(u); if (c) known.add(normKey(c)); });\n} catch (e) {}\n\nconst urlMap = new Map(); // url -> الرابط النهائي أو null (نص عادي)\n\nfunction inl(s) {\n  const slots = [];\n  const put = (text, url, bare) => {\n    const u = cleanUrl(url);\n    let html;\n    if (!u) html = esc(text);\n    else {\n      const f = urlMap.has(u) ? urlMap.get(u) : u;\n      if (!f) html = esc(bare ? '' : text);\n      else html = `<a href=\"${esc(f)}\">${esc(bare && f !== u ? f : text)}</a>`;\n    }\n    slots.push(html);\n    return `\\u0001${slots.length - 1}\\u0002`;\n  };\n  let t = String(s == null ? '' : s)\n    .replace(MD_LINK, (_, tx, u) => put(tx, u, false))\n    .replace(BARE_URL, m => { const trimmed = trimUrl(m); return put(trimmed, trimmed, true) + m.slice(trimmed.length); });\n  t = esc(t)\n    .replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')\n    .replace(/\\*(.+?)\\*/g, '<em>$1</em>');\n  return t.replace(/\\u0001(\\d+)\\u0002/g, (_, i) => slots[+i]);\n}\n\nconst VERIFY_LINKS = true;\nasync function verifyLinks(ctx, mds) {\n  const set = new Set();\n  for (const md of mds) {\n    for (const m of md.matchAll(MD_LINK)) { const u = cleanUrl(m[2]); if (u) set.add(u); }\n    for (const m of md.replace(MD_LINK, ' ').matchAll(BARE_URL)) { const u = cleanUrl(m[0]); if (u) set.add(u); }\n  }\n  const urls = [...set].slice(0, 80);\n  const canCheck = VERIFY_LINKS && ctx && ctx.helpers && ctx.helpers.httpRequest;\n  const ua = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'ar,en;q=0.8' };\n  const hit = async (url, method) => ctx.helpers.httpRequest({ method, url, headers: ua, timeout: 8000, returnFullResponse: true, ignoreHttpStatusErrors: true, followRedirect: true });\n  // ميت = 404/410 أو الدومين مش موجود/الاتصال مرفوض. المنع (403/429) بنعتبره شغال.\n  const isDead = async url => {\n    try {\n      let r = await hit(url, 'HEAD');\n      if (r.statusCode >= 400) r = await hit(url, 'GET');\n      return r.statusCode === 404 || r.statusCode === 410;\n    } catch (e) {\n      return /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|CERT|SSL/i.test(String(e && (e.code || e.message)));\n    }\n  };\n  const aliveCache = new Map();\n  const alive = async url => {\n    if (aliveCache.has(url)) return aliveCache.get(url);\n    const ok = canCheck ? !(await isDead(url)) : true;\n    aliveCache.set(url, ok);\n    return ok;\n  };\n  const resolve = async url => {\n    const seen = known.size === 0 || known.has(normKey(url)); // لو الرابط مش من نتايج البحث = غالبًا مختلق\n    const origin = originOf(url);\n    if (seen && await alive(url)) return url;\n    if (origin && origin !== url && await alive(origin)) return origin; // نرجع للصفحة الرئيسية للمصدر\n    return null; // نص بدون رابط\n  };\n  let idx = 0;\n  const worker = async () => { while (idx < urls.length) { const u = urls[idx++]; urlMap.set(u, await resolve(u)); } };\n  await Promise.all(Array.from({ length: 6 }, worker));\n}\n\n// ================= Markdown -> HTML =================\nfunction md2html(md, L) {\n  const lines = md.replace(/\\r/g, '').split('\\n');\n  const out = [];\n  let i = 0;\n  const special = l => /^(#{1,3} |\\||[-*] |\\d+\\. |>|\\[\\[|---)/.test(l);\n  while (i < lines.length) {\n    const l = lines[i].trim();\n    if (!l) { i++; continue; }\n    let m;\n    if ((m = l.match(/^(#{1,3}) (.+)$/))) {\n      const lv = m[1].length;\n      out.push(`<h${lv}>${inl(m[2])}</h${lv}>`);\n      i++; continue;\n    }\n    if (/^---+$/.test(l)) { i++; continue; }\n    if (l.startsWith('[[KPI:')) {\n      const cards = [];\n      while (i < lines.length && lines[i].trim().startsWith('[[KPI:')) {\n        const k = lines[i].trim().match(/^\\[\\[KPI:\\s*(.+?)\\s*\\|\\s*(.+?)\\s*\\]\\]$/);\n        if (k) cards.push(`<div class=\"kpi\"><div class=\"kv\">${esc(k[1])}</div><div class=\"kl\">${esc(k[2])}</div></div>`);\n        i++;\n      }\n      out.push(`<div class=\"kpis\">${cards.join('')}</div>`); continue;\n    }\n    if ((m = l.match(/^\\[\\[CHART:(\\w+)\\|?(.*?)\\]\\]$/))) {\n      const blk = chartBlock(m[1], m[2], L);\n      if (blk) out.push(blk);\n      i++; continue;\n    }\n    if (l.startsWith('|')) {\n      const rows = [];\n      while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(lines[i].trim()); i++; }\n      const cells = r => r.replace(/^\\||\\|$/g, '').split('|').map(c => c.trim());\n      const head = cells(rows[0]);\n      const body = rows.slice(/^\\|[\\s:|-]+\\|?$/.test(rows[1] || '') ? 2 : 1).map(cells);\n      out.push('<table><thead><tr>' + head.map(h => `<th>${inl(h)}</th>`).join('') + '</tr></thead><tbody>' +\n        body.map(r => '<tr>' + r.map(c => `<td>${inl(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');\n      continue;\n    }\n    if (l.startsWith('>')) {\n      const parts = [];\n      while (i < lines.length && lines[i].trim().startsWith('>')) { parts.push(lines[i].trim().replace(/^>\\s?/, '')); i++; }\n      let txt = parts.join(' '), cls = 'insight';\n      const t = txt.match(/^\\[!(INSIGHT|WARNING|TIP)\\]\\s*/i);\n      if (t) { cls = t[1].toLowerCase(); txt = txt.slice(t[0].length); }\n      out.push(`<div class=\"callout ${cls}\">${inl(txt)}</div>`); continue;\n    }\n    if (/^([-*]|\\d+\\.) /.test(l)) {\n      const ordered = /^\\d+\\./.test(l), items = [];\n      while (i < lines.length && /^([-*]|\\d+\\.) /.test(lines[i].trim())) { items.push(lines[i].trim().replace(/^([-*]|\\d+\\.) /, '')); i++; }\n      const tag = ordered ? 'ol' : 'ul';\n      out.push(`<${tag}>${items.map(x => `<li>${inl(x)}</li>`).join('')}</${tag}>`); continue;\n    }\n    const para = [];\n    while (i < lines.length && lines[i].trim() && !special(lines[i].trim())) { para.push(lines[i].trim()); i++; }\n    if (para.length) out.push(`<p>${inl(para.join(' '))}</p>`); else i++;\n  }\n  return out.join('\\n');\n}\n\nconst CSS = L => `\n@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');\n@page{size:A4;margin:18mm 16mm}\n*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}\nbody{font-family:${T[L].font};color:#1f2937;font-size:10.5pt;line-height:${T[L].lh};margin:0}\n.cover{background:${C.dark};color:#fff;padding:28px 30px;border-radius:10px;margin-bottom:22px}\n.cover h1{margin:0 0 6px;font-size:23pt;color:#fff;border:0;padding:0;line-height:1.35}\n.cover .co{font-size:14pt;opacity:.95}\n.cover .sub{font-size:10.5pt;opacity:.9;margin-top:4px}\n.cover .meta{margin-top:12px;font-size:9pt;opacity:.85}\nh1{color:${C.primary};border-bottom:2px solid #dbeafe;padding-bottom:4px;margin:22px 0 10px;font-size:14pt;page-break-after:avoid}\nh2{color:#334155;font-size:11.5pt;margin:14px 0 4px;page-break-after:avoid}\nh3{color:#475569;font-size:10.5pt;margin:10px 0 3px;page-break-after:avoid}\np{margin:0 0 8px}\nul,ol{margin:4px 0 8px;padding-inline-start:20px}\nli{margin:2px 0}\na{color:${C.primary};word-break:break-all;text-decoration:underline;unicode-bidi:isolate}\ntable{width:100%;border-collapse:collapse;margin:8px 0;font-size:9.5pt}\nth{background:${C.primary};color:#fff;text-align:start;padding:6px 8px}\ntd{border:1px solid #e2e8f0;padding:6px 8px;vertical-align:top}\ntr{page-break-inside:avoid}\ntbody tr:nth-child(even) td{background:#f8fafc}\n.callout{border:1px solid #e2e8f0;border-inline-start:4px solid ${C.primary};border-radius:8px;padding:8px 12px;margin:10px 0;page-break-inside:avoid;background:#eff6ff}\n.callout.warning{background:#fef2f2;border-inline-start-color:${C.red}}\n.callout.tip{background:#ecfdf5;border-inline-start-color:${C.green}}\n.kpis{display:flex;gap:10px;margin:10px 0 14px}\n.kpi{flex:1;border:1px solid #e2e8f0;border-radius:8px;padding:10px 8px;background:#f8fafc;text-align:center;page-break-inside:avoid}\n.kv{font-size:19pt;font-weight:700;color:${C.primary};line-height:1.3}\n.kl{font-size:9pt;color:#64748b}\nfigure{margin:14px 0;text-align:center;page-break-inside:avoid}\nfigure svg{width:100%;height:auto;border:1px solid #e2e8f0;border-radius:8px}\nfigcaption{font-size:9.5pt;color:#64748b;margin-top:5px}\n.footer{margin-top:28px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:8.5pt;color:#64748b}\n`;\n\nfunction buildDoc(L, md) {\n  const t = T[L];\n  const body = md2html(md, L);\n  const title = L === 'ar' ? (meta.title_ar || 'خطة العمل') : (meta.title_en || 'Business Plan');\n  return `<!DOCTYPE html><html lang=\"${L}\" dir=\"${t.dir}\"><head><meta charset=\"utf-8\"><title>${esc(title)}</title><style>${CSS(L)}</style></head><body>\n<div class=\"cover\"><h1>${esc(title)}</h1><div class=\"co\">${esc(meta.client || '')}</div><div class=\"sub\">${t.sub}</div><div class=\"meta\">${t.date}: ${esc(meta.date || '')}</div></div>\n${body}\n<div class=\"footer\">${t.foot}</div>\n</body></html>`;\n}\n\nawait verifyLinks(this, [arMd, enMd]);\n\nconst requestId = item.request_id || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {\n  const r = Math.random() * 16 | 0;\n  return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);\n});\nconst report = { summary, ar: arMd, en: enMd };\n\nconst results = [];\n// ALWAYS exactly one plan: the language the client chose in the chat (reported by the agent in META)\nconst pick = String(meta.language || '').toLowerCase().trim().slice(0, 2);\nconst chosen = ((pick === 'ar' || pick === 'en') && (pick === 'ar' ? arMd : enMd)) ? pick : (arMd ? 'ar' : 'en');\nconst langs = [chosen];\nfor (const L of langs) {\n  const html = buildDoc(L, L === 'ar' ? arMd : enMd);\n  results.push({ json: {\n    ask: false, lang: L, summary, html, css: CSS(L),\n    filename: `Report-${L.toUpperCase()}`,\n    request_id: requestId,\n    pdf_path: `${requestId}/Report-${L.toUpperCase()}.pdf`,\n    report\n  } });\n}\nreturn results;\n"
+      },
+      "id": "bd124325-144c-4b2d-a590-d94b772592b7",
+      "name": "Code in JavaScript1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "is-report-1",
+              "leftValue": "={{ $json.ask }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "149e1fa7-011a-4b88-9c9b-6e4388e8784e",
+      "name": "Is Report?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pdfshift.io/v3/convert/pdf",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: $json.html, format: \"A4\", use_print: true, sandbox: false }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "id": "dabd2daa-f886-4835-b4a2-b8079e35c42c",
+      "name": "Generate PDF1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        -112
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "grbFpaJ0yZPyKk1A",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ask-1",
+              "name": "output",
+              "value": "={{ $json.reply }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "54c2c7a1-fc1b-4159-a975-35ed948c884b",
+      "name": "Ask Client1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://yrzynpujostzqrqwmjkr.supabase.co/storage/v1/object/analysis-reports/{{ $('Webhook1').first().json.body.user_id }}/{{ $('Webhook1').first().json.body.job_id }}/report-{{ $json.lang }}.pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "sb_secret_w8AJFvACxyNbtA1JqGC9EA_-JuaQpTi"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/pdf"
+            },
+            {
+              "name": "x-upsert",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        -112
+      ],
+      "id": "c55fa0d8-3bce-4f98-a6b0-b35151ee5c55",
+      "name": "Upload PDF to Supabase Storage1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst webhook = $('Webhook1').first().json.body;\nconst languageItems = $('Code in JavaScript1').all();\n\nconst userId = webhook.user_id;\nconst jobId = webhook.job_id;\n\n// Build the list of uploaded PDF files.\nconst pdfFiles = languageItems.map((item) => {\n  const lang = item.json.lang;\n\n  if (!lang) {\n    throw new Error('Missing language value for a PDF file');\n  }\n\n  const filename = `report-${lang}.pdf`;\n  const storagePath = `${userId}/${jobId}/${filename}`;\n\n  return {\n    name: lang === 'ar'\n      ? 'Arabic Report'\n      : lang === 'en'\n        ? 'English Report'\n        : `Report (${lang})`,\n    lang,\n    filename,\n    storage_path: storagePath\n  };\n});\n\nif (pdfFiles.length === 0) {\n  throw new Error('No PDF files were found');\n}\n\nreturn [\n  {\n    json: {\n      job_id: jobId,\n      user_id: userId,\n      report_status: 'finalized',\n\n      // Keep the first PDF path for compatibility\n      // with any existing code using this column.\n      pdf_storage_path: pdfFiles[0].storage_path,\n\n      // All uploaded PDFs.\n      pdf_files: pdfFiles,\n\n      // Existing AI analysis output.\n      report_content: $('AI Agent').first().json.output\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        -112
+      ],
+      "id": "b6564565-47f3-4a1f-8245-1e5779efcb50",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook1').first().json.body.session_id }}",
+        "contextWindowLength": 60
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        208
+      ],
+      "id": "d3333956-6d53-4727-8a2a-bdfeb3137cd9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    success: true,\n    type: \"message\",\n    reply: $json.output\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        80
+      ],
+      "id": "bd4e6859-8e05-4dcb-8fbe-afd29626b6df",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n  {\n    success: true,\n    type: \"report\",\n    job_id: $('Webhook1').first().json.body.job_id,\n    message: $('Code in JavaScript1').first().json.summary || \"Your business plan has been generated successfully.\"\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1776,
+        -112
+      ],
+      "id": "59da11b3-1dad-4e17-8235-e67f49b46ad5",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "tableId": "analysis_reports",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "job_id",
+              "fieldValue": "={{ $json.job_id }}"
+            },
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $json.user_id }}"
+            },
+            {
+              "fieldId": "report_status",
+              "fieldValue": "={{ $json.report_status }}"
+            },
+            {
+              "fieldId": "pdf_storage_path",
+              "fieldValue": "={{ $json.pdf_storage_path }}"
+            },
+            {
+              "fieldId": "report_content",
+              "fieldValue": "={{ $json.report_content }}"
+            },
+            {
+              "fieldId": "pdf_files",
+              "fieldValue": "={{ $json.pdf_files }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        -112
+      ],
+      "id": "69e602db-c9ba-4440-8ea6-cecf833b6e7f",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "analysis_jobs",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook1').first().json.body.job_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "completed"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        -112
+      ],
+      "id": "55e99fcb-3514-4c75-9ab5-c654269a4dfa",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Is Report?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Report?1": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Client1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate PDF1": {
+      "main": [
+        [
+          {
+            "node": "Upload PDF to Supabase Storage1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Client1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload PDF to Supabase Storage1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3f42e9c6-8440-4ca0-ab56-93f544bfe3b8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb9ee33507a3a960db3972f13487a0d8bcbc680c8f4af81a7304449a4fa6efab"
+  },
+  "nodeGroups": [],
+  "id": "hMqLQGMTasScC1gl",
+  "tags": []
+}

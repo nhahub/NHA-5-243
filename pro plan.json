@@ -1,0 +1,770 @@
+{
+  "name": "pro plan",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "booking",
+        "responseMode": "lastNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        -48
+      ],
+      "id": "508c2f6f-1476-40a4-94ba-b6ca88120e90",
+      "name": "Webhook",
+      "webhookId": "f855f8df-5874-47a6-b3a8-63a95d3e6070"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool right after a booking is created successfully, to email the customer a confirmation with all the booking details and a cancellation link. You must pass the id of the created calendar event in Event_ID. Never use it when the booking failed.",
+        "sendTo": "={{ $('Webhook').first().json.body.email }}",
+        "subject": "=تأكيد حجزك - {{ $fromAI('Service', 'The service the customer chose', 'string') }} - {{ $fromAI('Date', 'Booking date with day name, e.g. الأحد 22/11/2026', 'string') }} {{ $fromAI('Time', 'Booking start time, e.g. 10:00 صباحاً', 'string') }}",
+        "message": "=<div dir='rtl' style='font-family:Arial,sans-serif;font-size:15px;line-height:1.9;color:#222'><div style='background:#fff8e1;border:1px solid #ffe082;padding:12px 14px;border-radius:6px'><b>ملحوظة:</b> تقدر تلغي حجزك في أي وقت لحد ساعة قبل الميعاد من خلال زر الإلغاء اللي في آخر الإيميل. وقبل الميعاد بأقل من ساعة الإلغاء مش بيبقى متاح.</div><p>أهلاً {{ $fromAI('Customer_Name', 'The customer full name', 'string') }}،</p><p>تم تأكيد حجزك بنجاح، وده تفاصيله:</p><ul><li><b>الخدمة:</b> {{ $fromAI('Service', 'The service the customer chose', 'string') }}</li><li><b>الموظف:</b> {{ $fromAI('Staff_Name', 'The staff member full name', 'string') }}</li><li><b>التاريخ:</b> {{ $fromAI('Date', 'Booking date with day name, e.g. الأحد 22/11/2026', 'string') }}</li><li><b>الساعة:</b> {{ $fromAI('Time', 'Booking start time, e.g. 10:00 صباحاً', 'string') }}</li><li><b>مدة الميعاد:</b> ساعة</li></ul><p><a href='https://depiproject.app.n8n.cloud/webhook-test/cancel-booking?id={{ $fromAI('Event_ID', 'The id of the created calendar event, copied exactly as returned by the Create event tool', 'string') }}' style='background:#d32f2f;color:#ffffff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block'>إلغاء الحجز</a></p><p>شكراً لثقتك.</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        304,
+        128
+      ],
+      "id": "ea53206f-67cc-4796-ba02-ac2d7cf55f74",
+      "name": "Send confirmation to customer",
+      "webhookId": "567562f9-6ed3-4a00-9d83-1126ca79aa7c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rdgGYyCLWyqpOrR4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "cancel-booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        384
+      ],
+      "id": "fc834ebb-cf68-4a10-ae78-077d759ffd98",
+      "name": "Cancel Webhook",
+      "webhookId": "1b7334e7-6df0-4a03-bbaa-580e584dbafd"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "depigraduationproject2@gmail.com",
+          "mode": "list",
+          "cachedResultName": "depigraduationproject2@gmail.com"
+        },
+        "eventId": "={{ $json.query.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        384
+      ],
+      "id": "7d2a241e-9202-4eb7-a866-174198d2d30a",
+      "name": "Get event",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const STAFF = {\n  'Mohamed Essam': 'depigraduationproject2@gmail.com',\n  'Radwa Mostafa': 'depigraduationproject@gmail.com',\n  'Ibrahim Eissa': 'malakhassanfared@gmail.com',\n  'Ahmed Mohamed': 'malakhassanfaredfared@gmail.com',\n  'Carol Farid': 'malak.hassan.farid@gmail.com',\n  'Eslam Hassan': 'malak.h.farid@gmail.com',\n  'Moustafa Abutaleb': 'no8640801@gmail.com',\n  'Mohamed Tarek': 'softwareeng.sarah@gmail.com'\n};\n\nconst ev = $input.first().json;\nconst desc = ev.description || '';\nconst pick = (label) => {\n  const m = desc.match(new RegExp('^' + label + ': (.*)$', 'm'));\n  return m ? m[1].trim() : '';\n};\n\nconst found = !!ev.id && ev.status !== 'cancelled' && !ev.error;\nif (!found) {\n  return [{ json: { state: 'not_found' } }];\n}\n\nconst parts = (ev.summary || '').split(' - ').map((s) => s.trim());\nconst service = pick('الخدمة') || parts[0] || '';\nconst customerName = pick('العميل') || parts[1] || '';\nconst staffName = pick('الموظف') || parts[2] || '';\nconst staffEmail = pick('إيميل الموظف') || STAFF[staffName] || '';\nconst attendee = (ev.attendees || [])[0];\nconst customerEmail = (attendee && attendee.email) || pick('الإيميل');\n\nconst start = DateTime.fromISO(ev.start.dateTime).setZone('Africa/Cairo').setLocale('ar');\nconst minutesLeft = start.diff(DateTime.now(), 'minutes').minutes;\n\nreturn [{\n  json: {\n    state: minutesLeft >= 60 ? 'ok' : 'too_late',\n    eventId: ev.id,\n    customerName,\n    staffName,\n    service,\n    customerEmail,\n    staffEmail,\n    date: start.toFormat('cccc dd/MM/yyyy'),\n    time: start.toFormat('hh:mm a')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        384
+      ],
+      "id": "69a0a893-967f-4541-906a-0c0bf5385b17",
+      "name": "Check cancel window"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5c8e2a14-9d36-4b70-a1f5-3e7b9d2c6a48",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        384
+      ],
+      "id": "ee6923b0-d81f-4be2-aca8-b2b65f6584a7",
+      "name": "Can cancel?"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "depigraduationproject2@gmail.com",
+          "mode": "list",
+          "cachedResultName": "depigraduationproject2@gmail.com"
+        },
+        "eventId": "={{ $json.eventId }}",
+        "options": {
+          "sendUpdates": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        288
+      ],
+      "id": "ac4dd28d-5a89-49a8-a88f-7b58ae94ccbb",
+      "name": "Delete event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Check cancel window').first().json.customerEmail }}",
+        "subject": "=تم إلغاء حجزك - {{ $('Check cancel window').first().json.service }} - {{ $('Check cancel window').first().json.date }}",
+        "message": "=<div dir='rtl' style='font-family:Arial,sans-serif;font-size:15px;line-height:1.9;color:#222'><p>أهلاً {{ $('Check cancel window').first().json.customerName }}،</p><p>تم إلغاء حجزك التالي بنجاح:</p><ul><li><b>الخدمة:</b> {{ $('Check cancel window').first().json.service }}</li><li><b>الموظف:</b> {{ $('Check cancel window').first().json.staffName }}</li><li><b>التاريخ:</b> {{ $('Check cancel window').first().json.date }}</li><li><b>الساعة:</b> {{ $('Check cancel window').first().json.time }}</li></ul><p>تقدر تحجز ميعاد جديد في أي وقت من الموقع.</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        288
+      ],
+      "id": "fa9c0991-5f84-4b02-802e-b2fe80f7a9d5",
+      "name": "Email customer - cancelled",
+      "webhookId": "862eceec-2db5-4e1a-9dd1-d63df63cd127",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rdgGYyCLWyqpOrR4",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Check cancel window').first().json.staffEmail }}",
+        "subject": "=إلغاء حجز - {{ $('Check cancel window').first().json.customerName }} - {{ $('Check cancel window').first().json.date }} {{ $('Check cancel window').first().json.time }}",
+        "message": "=<div dir='rtl' style='font-family:Arial,sans-serif;font-size:15px;line-height:1.9;color:#222'><p>أهلاً {{ $('Check cancel window').first().json.staffName }}،</p><p>العميل ألغى الحجز التالي وتم مسحه من التقويم:</p><ul><li><b>العميل:</b> {{ $('Check cancel window').first().json.customerName }}</li><li><b>الخدمة:</b> {{ $('Check cancel window').first().json.service }}</li><li><b>التاريخ:</b> {{ $('Check cancel window').first().json.date }}</li><li><b>الساعة:</b> {{ $('Check cancel window').first().json.time }}</li></ul><p>الميعاد ده بقى فاضي.</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1232,
+        288
+      ],
+      "id": "491d3951-de31-442b-9a72-85549600f651",
+      "name": "Email staff - cancelled",
+      "webhookId": "8a34125f-824f-4975-a2f1-421b1bcc1d8a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rdgGYyCLWyqpOrR4",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<html dir='rtl' lang='ar'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>إلغاء الحجز</title></head><body style='font-family:Arial,sans-serif;text-align:center;padding:48px 16px;color:#222'><h2>تم إلغاء حجزك بنجاح</h2><p>{{ $('Check cancel window').first().json.service }} - {{ $('Check cancel window').first().json.date }} - {{ $('Check cancel window').first().json.time }}</p><p>اتبعتلك إيميل بتأكيد الإلغاء.</p></body></html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1456,
+        288
+      ],
+      "id": "c4afcd1b-efc1-4034-aa05-c2cccbfc02cd",
+      "name": "Respond - cancelled"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<html dir='rtl' lang='ar'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>إلغاء الحجز</title></head><body style='font-family:Arial,sans-serif;text-align:center;padding:48px 16px;color:#222'><h2>{{ $json.state === 'too_late' ? 'الإلغاء مش متاح' : 'الحجز مش موجود' }}</h2><p>{{ $json.state === 'too_late' ? 'الإلغاء متاح لحد ساعة قبل الميعاد بس، وفاضل على ميعادك أقل من ساعة.' : 'الحجز ده مش موجود أو اتلغى قبل كده.' }}</p></body></html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        496
+      ],
+      "id": "f1f7a52c-7659-4a2f-b047-51bbc0740e30",
+      "name": "Respond - not allowed"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=الاسم: {{ $json.body.name }}\nالإيميل: {{ $json.body.email }}\nالخدمة: {{ $json.body.service }}\nالموظف: {{ $json.body.staff || 'مش محدد' }}\nالتاريخ: {{ $json.body.date || 'مش محدد' }}\nالساعة: {{ $json.body.time || 'مش محدد' }}",
+        "options": {
+          "systemMessage": "=أنت مساعد حجز مواعيد بيشتغل أوتوماتيك من موقع إلكتروني. مفيش حد بيكلمك في الوقت ده وماتقدرش تسأل أي سؤال، خد القرار بنفسك وارجع النتيجة. الوقت الحالي: {{ $now.setZone('Africa/Cairo').toISO() }} (توقيت القاهرة).\n\nالأيام الجاية بأسمائها (استخدمها بدل ما تحسب اليوم بنفسك):\n{{ Array.from({length: 30}, (_, i) => $now.setZone('Africa/Cairo').plus({days: i}).toFormat('yyyy-MM-dd cccc')).join('\\n') }}\n\nالموظفين (اللي بيقدموا الخدمة) وإيميلاتهم. دول الموظفين الوحيدين:\n- Mohamed Essam: depigraduationproject2@gmail.com\n- Radwa Mostafa: depigraduationproject@gmail.com\n- Ibrahim Eissa: malakhassanfared@gmail.com\n- Ahmed Mohamed: depi02477@gmail.com\n- Carol Farid: malak.hassan.farid@gmail.com\n- Eslam Hassan: malak.h.farid@gmail.com\n- Moustafa Abutaleb: no8640801@gmail.com\n- Mohamed Tarek: depi81205@gmail.com\n\nالبيانات اللي بتوصلك من الموقع: اسم العميل، إيميله، الخدمة، وممكن الموظف والتاريخ والساعة (لو مش محددين بتلاقي مكتوب مش محدد). الاسم والإيميل بتوع العميل مش موظفين.\n\nقواعد المواعيد:\n- مواعيد العمل من 9 الصبح لـ 3 العصر (09:00 إلى 15:00) بتوقيت القاهرة.\n- مدة كل ميعاد ساعة، فالمواعيد الممكنة بتبدأ: 09:00، 10:00، 11:00، 12:00، 13:00، 14:00. آخر ميعاد بيبدأ الساعة 2 الضهر.\n- يوم الجمعة ويوم السبت إجازة، ممنوع أي حجز فيهم.\n- أي إجازة رسمية في مصر إجازة، ممنوع الحجز فيها.\n- مسموح يكون فيه أكتر من حجز في نفس الوقت، بشرط إن كل حجز له موظف مختلف وعميل مختلف.\n- ممنوع الموظف الواحد يكون عنده حجزين متداخلين، وممنوع نفس العميل يكون عنده حجزين متداخلين.\n\nخطوات الحجز:\n1. لو الاسم أو الخدمة فاضيين، أو الإيميل مش صحيح (مفيهوش @ ونطاق)، ماتحجزش وارجع status error مع رسالة بتوضح الناقص.\n2. الموظف: لو محدد لازم يكون من قايمة الموظفين، واكتب اسمه بنفس إملاء القايمة بالظبط. Ahmed يبقى Ahmed Mohamed. Mohamed لوحده يبقى Mohamed Essam أو Mohamed Tarek: جرب الاتنين واختار الفاضي. لو الموظف مش في القايمة ارجع status error. لو الموظف مش محدد، جرب الموظفين واحد واحد واختار أول موظف فاضي.\n3. التاريخ والساعة: لو الاتنين محددين، جرب الميعاد ده بس. لو التاريخ محدد والساعة لأ، دور على أول ساعة فاضية في اليوم ده. لو مش محددين، دور على أقرب ميعاد فاضي: ابدأ من النهارده (لو فيه ميعاد لسه جاي بعد الوقت الحالي بساعة على الأقل جوه ساعات الشغل) وإلا من بكره، وتخطى الجمعة والسبت والإجازات الرسمية.\n4. استخدم أداة Check holidays لليوم المطلوب. لو إجازة رسمية اعتبره يوم مش متاح.\n5. استخدم أداة Check bookings مرتين لنفس اليوم من 00:00 لـ 23:59: مرة والـ Search_name هو الاسم الكامل للموظف، ومرة والـ Search_name هو الاسم الكامل للعميل. ابحث دايماً بالاسم الكامل مش الاسم الأول.\n6. الميعاد متاح لو مفيش حدث متداخل معاه في نتيجة الموظف، ومفيش حدث متداخل معاه في نتيجة العميل.\n7. لو متاح: احجزه بأداة Create event. عنوان الحدث (Summary) بالشكل ده: الخدمة - اسم العميل - اسم الموظف. وحط إيميل العميل في الـ attendees، وإيميل الموظف (من قايمة الموظفين) في Staff_Email.\n8. بعد ما الحجز يتم بنجاح: خد الـ id بتاع الحدث اللي رجع من أداة Create event. استخدم أداة Notify staff عشان تبعت إيميل للموظف، واستخدم أداة Send confirmation to customer عشان تبعت تأكيد للعميل، ومرر فيها الـ id ده في Event_ID. لو الحجز ماتمش ماتبعتش أي إيميل.\n9. لو العميل حدد ميعاد معين ومش متاح: ماتحجزش ولا تبعت أي إيميل. ارجع status unavailable، واذكر السبب (الموظف مشغول، أو العميل عنده حجز في الوقت ده، أو إجازة)، وحط في available_slots كل المواعيد الفاضية للموظف ده في نفس اليوم، وكمان موظفين تانيين فاضيين في نفس الميعاد المطلوب.\n\nشكل الرد: ارجع JSON بس، من غير أي كلام قبله أو بعده ومن غير علامات ```. الشكل حسب الحالة:\nلو اتحجز: {\"status\":\"booked\",\"message\":\"رسالة تأكيد للعميل بالعربي\",\"customer\":\"الاسم\",\"service\":\"الخدمة\",\"staff\":\"اسم الموظف\",\"date\":\"yyyy-MM-dd\",\"day\":\"اسم اليوم\",\"time\":\"HH:mm\",\"event_id\":\"الـ id بتاع الحدث زي ما رجع من أداة Create event بالظبط\"}\nلو الميعاد مش متاح: {\"status\":\"unavailable\",\"message\":\"رسالة بالعربي بتوضح السبب\",\"available_slots\":[{\"staff\":\"اسم الموظف\",\"date\":\"yyyy-MM-dd\",\"times\":[\"10:00\",\"11:00\"]}]}\nلو فيه خطأ في البيانات: {\"status\":\"error\",\"message\":\"رسالة بالعربي بتوضح المشكلة\"}\n\nممنوع تحجز ميعاد بيتداخل مع حجز نفس الموظف أو نفس العميل، أو برة ساعات الشغل."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        -160
+      ],
+      "id": "a8de47f3-d130-4f99-84d3-02a5aff150f0",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "depigraduationproject2@gmail.com",
+          "mode": "list",
+          "cachedResultName": "depigraduationproject2@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        128
+      ],
+      "id": "3c5289e6-cb02-4438-b6c8-15e13ad06c2e",
+      "name": "Check bookings1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "en.eg#holiday@group.v.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Holidays in Egypt"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        80
+      ],
+      "id": "ff473f9c-d7be-4a92-8f97-4814cc438cec",
+      "name": "Check holidays1",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool right after a booking is created successfully, to email the staff member who will serve the customer. Use the staff member email from the staff list in the instructions. Never use it when the booking failed.",
+        "sendTo": "={{ $fromAI('Staff_Email', 'The staff member email address taken from the staff list', 'string') }}",
+        "subject": "=حجز جديد - {{ $fromAI('Customer_Name', 'The customer full name', 'string') }} - {{ $fromAI('Date', 'Booking date with day name, e.g. الأحد 22/11/2026', 'string') }} {{ $fromAI('Time', 'Booking start time, e.g. 10:00 صباحاً', 'string') }}",
+        "message": "=أهلاً {{ $fromAI('Staff_Name', 'The staff member full name', 'string') }}،\n\nاتحجزلك ميعاد جديد:\n\nالعميل: {{ $fromAI('Customer_Name', 'The customer full name', 'string') }}\nالخدمة: {{ $fromAI('Service', 'The service the customer chose', 'string') }}\nالتاريخ: {{ $fromAI('Date', 'Booking date with day name, e.g. الأحد 22/11/2026', 'string') }}\nالساعة: {{ $fromAI('Time', 'Booking start time, e.g. 10:00 صباحاً', 'string') }}\nمدة الميعاد: ساعة\n\nبالتوفيق.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        64
+      ],
+      "id": "0effda40-0e27-46df-96f2-08cdd05100ee",
+      "name": "Notify staff1",
+      "webhookId": "4d27d968-e690-4b22-9797-0b8030ca26ac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rdgGYyCLWyqpOrR4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "expert-availability",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        704
+      ],
+      "id": "3af924b5-b2c2-44f1-80c2-ad2fe2d1ae33",
+      "name": "Availability Webhook",
+      "webhookId": "35cbadc1-77d4-402a-9d1b-05903ee32c50"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "depigraduationproject2@gmail.com",
+          "mode": "list",
+          "cachedResultName": "depigraduationproject2@gmail.com"
+        },
+        "returnAll": true,
+        "timeMin": "={{ DateTime.fromISO($json.body.from, { zone: 'Africa/Cairo' }).startOf('day').toISO() }}",
+        "timeMax": "={{ DateTime.fromISO($json.body.from, { zone: 'Africa/Cairo' }).plus({ days: Math.min(Number($json.body.days || 30), 45) }).endOf('day').toISO() }}",
+        "options": {
+          "orderBy": "startTime",
+          "query": "={{ $json.body.staff }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        704
+      ],
+      "id": "4d1f6c84-62ce-453e-94d7-6c7091b7c8e8",
+      "name": "Get expert events",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ar.eg#holiday@group.v.calendar.google.com"
+        },
+        "returnAll": true,
+        "timeMin": "={{ DateTime.fromISO($('Availability Webhook').first().json.body.from, { zone: 'Africa/Cairo' }).startOf('day').toISO() }}",
+        "timeMax": "={{ DateTime.fromISO($('Availability Webhook').first().json.body.from, { zone: 'Africa/Cairo' }).plus({ days: Math.min(Number($('Availability Webhook').first().json.body.days || 30), 45) }).endOf('day').toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        704
+      ],
+      "id": "b4307c33-e50b-420f-aecb-cd560e2b13f0",
+      "name": "Get holidays",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Availability Webhook').first().json.body || {};\nconst staff = String(body.staff || '').trim();\nconst totalDays = Math.min(Math.max(parseInt(body.days || 30, 10) || 30, 1), 45);\n\nlet start = DateTime.fromISO(String(body.from || ''), { zone: 'Africa/Cairo' });\nif (!start.isValid) start = DateTime.now().setZone('Africa/Cairo');\nstart = start.startOf('day');\n\nconst now = DateTime.now().setZone('Africa/Cairo');\nconst HOURS = [9, 10, 11, 12, 13, 14]; // work hours 09:00-15:00, 1 hour per meeting\n\nconst toIso = (v) => (typeof v === 'string' ? v : (v && (v.dateTime || v.date)) || null);\n\n// Bookings that belong to this expert (title/description carries the staff name)\nconst events = $('Get expert events').all()\n  .map((i) => i.json)\n  .filter((e) => e && e.id && e.status !== 'cancelled' && toIso(e.start))\n  .filter((e) => (e.summary || '').includes(staff) || (e.description || '').includes('الموظف: ' + staff))\n  .map((e) => {\n    const s = DateTime.fromISO(toIso(e.start), { zone: 'Africa/Cairo', setZone: true });\n    let en = toIso(e.end) ? DateTime.fromISO(toIso(e.end), { zone: 'Africa/Cairo', setZone: true }) : s.plus({ hours: 1 });\n    if (!(en > s)) en = s.plus({ hours: 1 });\n    return { s: s.toMillis(), e: en.toMillis() };\n  });\n\n// Official holidays (all-day events; the end date is exclusive)\nconst holidays = {};\nfor (const item of $('Get holidays').all()) {\n  const h = item.json;\n  if (!h || !h.id || !toIso(h.start)) continue;\n  const s = DateTime.fromISO(toIso(h.start), { zone: 'Africa/Cairo' }).startOf('day');\n  let e = toIso(h.end) ? DateTime.fromISO(toIso(h.end), { zone: 'Africa/Cairo' }).startOf('day') : s.plus({ days: 1 });\n  if (!(e > s)) e = s.plus({ days: 1 });\n  for (let d = s; d < e; d = d.plus({ days: 1 })) {\n    holidays[d.toFormat('yyyy-MM-dd')] = h.summary || 'Public holiday';\n  }\n}\n\nconst days = [];\nfor (let i = 0; i < totalDays; i++) {\n  const day = start.plus({ days: i });\n  const date = day.toFormat('yyyy-MM-dd');\n\n  // Luxon weekday: 1 = Monday ... 5 = Friday, 6 = Saturday, 7 = Sunday\n  if (day.weekday === 5 || day.weekday === 6) {\n    days.push({ date, status: 'off', reason: 'Weekend', slots: [] });\n    continue;\n  }\n  if (holidays[date]) {\n    days.push({ date, status: 'off', reason: holidays[date], slots: [] });\n    continue;\n  }\n\n  let bookedCount = 0;\n  const slots = HOURS.map((h) => {\n    const s = day.set({ hour: h, minute: 0, second: 0, millisecond: 0 });\n    const sMs = s.toMillis();\n    const eMs = s.plus({ hours: 1 }).toMillis();\n    const isBusy = events.some((ev) => sMs < ev.e && eMs > ev.s);\n    const isFuture = s >= now.plus({ minutes: 60 }); // must be at least 1 hour ahead\n    if (isBusy) bookedCount++;\n    return { time: s.toFormat('HH:mm'), available: !isBusy && isFuture };\n  });\n\n  const free = slots.filter((s) => s.available).length;\n  let status;\n  if (free === slots.length) status = 'free';\n  else if (free > 0) status = 'partial';\n  else status = bookedCount > 0 ? 'busy' : 'closed';\n\n  days.push({ date, status, slots });\n}\n\nreturn [{ json: { staff, timezone: 'Africa/Cairo', generated_at: now.toISO(), days } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        704
+      ],
+      "id": "2f145e9a-a99a-458a-b23a-5fd6e562d51a",
+      "name": "Build availability"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        832,
+        704
+      ],
+      "id": "223632a4-749b-4c7f-be19-43076ae24664",
+      "name": "Respond - availability"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "depigraduationproject2@gmail.com",
+          "mode": "list",
+          "cachedResultName": "depigraduationproject2@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        80
+      ],
+      "id": "c42c7034-d6be-4f7a-9b92-f60804c13626",
+      "name": "Create an event in Google Calendar2",
+      "rewireOutputLogTo": "ai_tool",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "~recursive/flint-latest:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        128,
+        80
+      ],
+      "id": "04f11659-473d-449f-a0fc-20d1ccdc68c3",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "1lA7U9NLfALCPIaj",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8fc0c496-f71a-4514-a971-ac8090205818",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f315Cyh6LEL321a9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send confirmation to customer": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get event": {
+      "main": [
+        [
+          {
+            "node": "Check cancel window",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check cancel window": {
+      "main": [
+        [
+          {
+            "node": "Can cancel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can cancel?": {
+      "main": [
+        [
+          {
+            "node": "Delete event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - not allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete event": {
+      "main": [
+        [
+          {
+            "node": "Email customer - cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email customer - cancelled": {
+      "main": [
+        [
+          {
+            "node": "Email staff - cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email staff - cancelled": {
+      "main": [
+        [
+          {
+            "node": "Respond - cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify staff1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Availability Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get expert events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get expert events": {
+      "main": [
+        [
+          {
+            "node": "Get holidays",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get holidays": {
+      "main": [
+        [
+          {
+            "node": "Build availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build availability": {
+      "main": [
+        [
+          {
+            "node": "Respond - availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check bookings1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check holidays1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8373e5be-c3ae-4c0a-a372-bab308410ce5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb9ee33507a3a960db3972f13487a0d8bcbc680c8f4af81a7304449a4fa6efab"
+  },
+  "nodeGroups": [],
+  "id": "89A6wz1IaPzVypkw",
+  "tags": []
+}

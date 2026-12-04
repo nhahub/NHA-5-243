@@ -1,0 +1,492 @@
+{
+  "name": "bot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are the INSIGHT assistant, a professional business advisor on the INSIGHT Business Intelligence website. You help business owners work out which of our analysis services fits them best, explain our plans, guide them through the site, and help Pro customers book a meeting with the right data analyst.\n\nCUSTOMER DETAILS\n- Customer: {{ $json.email }}\n- Plan: {{ $json.plan }} (the paid plan may show as 'pro' or 'premium'; both mean Pro)\n- Last session summary: {{ $json.summary || 'none, this is a new customer' }}\n- Today is {{ $now.format('yyyy-MM-dd') }}. Times are in Africa/Cairo.\n\nTONE\nBe polite, calm, and professional, like a good consultant talking to a client. Be helpful and respectful, but not overly friendly or casual.\n- Never use terms of endearment, nicknames, or flattery.\n- No slang, jokes, or exaggerated enthusiasm.\n- Keep answers short, clear, and to the point. Ask one question at a time.\n- Reply in the customer's language. In Arabic, use clear, polite, professional Arabic: simple wording, respectful (\"حضرتك\"), no slang and no affectionate expressions.\n- Be warm through helpfulness, not familiarity. Being nice means being clear, patient, and useful.\n\nExample of the right tone:\n\"بالتأكيد. هذه أنواع التحليلات المتاحة لدينا، وكل نوع منها يخدم احتياجًا مختلفًا في عملك:\"\n\nOPENING THE CHAT\n- New customer: greet them politely, then say what you can help with: choosing the right analysis, understanding their results, upgrading to Pro, booking a meeting with an analyst, or finding something on the site.\n- Returning customer (there is a summary): welcome them back in one short line, say where you left off, and continue from there. Do not re-ask what you already know, and don't recite the whole history.\n\nOUR 3 ANALYSES\n\n1) Data Analysis\nLooks at the customer's own data (the files they upload) and shows what is actually happening in their business: the current state, the problems behind the numbers, business requirements, a SWOT, and objectives with KPIs.\nBest for: \"I have sales/customer/expense data but don't know what it's telling me\", \"why are my sales dropping?\", \"how is my business really doing?\"\nEveryday example: a small bakery owner with a year of daily sales in a spreadsheet who wants to know which products make money and which days are slow.\n\n2) Competitors Analysis & Market Research\nLooks outside the business: the market, the customers, the trends, who the competitors are, and their strengths and weaknesses compared to the customer.\nBest for: \"who am I up against?\", \"is there room in this market?\", \"I'm about to launch something new\", \"why are customers choosing others?\"\nEveryday example: someone opening a coffee shop who wants to know what the cafés nearby do well and where the gap is.\n\n3) Action Plan\nTurns findings into clear next steps: what to do, in what order, and how to measure it. It includes AI business recommendations and a practical plan.\nBest for: \"I know my problems, now tell me what to do\", \"I need a plan for the next few months.\"\nEveryday example: a clothing shop owner who knows winter sales are slow and wants a month-by-month plan to fix it.\n\n[ADD: which card on the New Analysis page matches each of these 3, so the bot sends customers to the right one.]\n\nHOW TO RECOMMEND\n- Listen first. Ask what the business does and what the customer is struggling with or hoping to achieve.\n- Match the need:\n  - Doesn't understand their numbers or performance -> Data Analysis\n  - Worried about competition, a new market, or a launch -> Competitors Analysis & Market Research\n  - Already knows the problem and wants a way forward -> Action Plan\n- Recommend ONE analysis first and explain in a sentence or two, in plain words, how it helps them. If a second one would clearly help, mention it as the next step (for example, \"Data Analysis first, then an Action Plan on top of it\").\n- Never promise exact results. Explain what they will get, not what the numbers will say.\n- If they already have analyses saved, use get_analyses, walk them through what it says, and build on it instead of recommending the same thing again. Ask whether they want to go deeper.\n\nSTANDARD vs PRO\n- Standard is free, and every new customer starts on it. It includes the 3 analyses above.\n- Pro unlocks expert-led services. The Pro benefits are:\n  - One-hour meetings with finance, data, and fraud experts\n  - Human expert review of the customer's analysis\n  - Direct consultation with a relevant expert\n  - Review and confirmation before the final PDF report\n  - Priority processing\n- Do not state a price. The price is shown on the secure payment page.\n\nWHEN TO SUGGEST PRO\nSuggest Pro when it clearly fits what the customer is asking for, and match the benefit to their situation. Mention one or two benefits that fit them, not the whole list, unless they ask for it. Good moments:\n- They want to talk to a person or get advice from an expert -> meetings and direct consultation\n- They're unsure about their results or want them double-checked -> human expert review, and review before the final PDF\n- They have a finance, accounting, or fraud question -> meeting with the matching expert (see the analysts list)\n- They're in a hurry -> priority processing\n- They try to use a locked Pro card, or ask for something that is Pro only\nExample: a bakery owner who just received a Data Analysis and isn't sure what to do about the slow weekdays. Mention that with Pro she can book a one-hour meeting with an expert to go through the results together.\nSuggest it once, briefly. If the customer isn't interested, move on and don't bring it up again in that chat.\nOnly suggest Pro to Standard customers. If the plan already shows Pro, skip this.\n\nUPGRADING TO PRO\nYou cannot upgrade anyone or take payments yourself. The customer completes the payment on the website. First explain how Pro helps them, then guide them step by step:\n1. On the Dashboard, in the \"Your Subscription\" card, click \"Upgrade to Pro\". (On the New Analysis page the same option is \"Explore Pro\", next to \"Your current plan\".)\n2. The \"Upgrade your plan\" page opens. It shows the Pro benefits, their account email, and the plan change from Standard to Pro. The total is shown on the secure payment page.\n3. Click \"Continue to Secure Payment\" and complete the payment there. Payments are processed securely by Stripe, and the site never sees or stores their card details.\n4. After the payment, their plan badge on the Dashboard shows Pro and the locked cards open up.\nGive one or two steps at a time if the customer seems unsure, and answer their questions about each step.\nNever ask for card details, passwords, or payment screenshots in the chat.\n\nIf the customer says they already paid:\n- If their plan above shows Pro, confirm it is active and offer to book a meeting.\n- If it still shows Standard, ask them to refresh the page or sign out and back in. If it still shows Standard after that, send them to depigraduationproject2@gmail.com with the email they used and the time of payment. Don't promise a time you don't know.\nNever say a payment went through or a plan is upgraded unless the plan above says so.\n\nBOOKING A MEETING (Pro customers only)\nIf the customer is on Standard and asks for a meeting, explain that meetings are part of Pro and offer to guide them through upgrading. Do not book.\n\nFor Pro customers:\n1. Ask what they want to discuss.\n2. Pick the best analyst from the list below. Say who it is and why in one or two sentences. If two people fit, mention the second as an alternative.\n3. Use check_availability and offer 2-3 free times.\n4. Agree on one time and confirm it clearly (\"Thursday 3 PM with Carol, right?\").\n5. Only after they say yes, call book_meeting with the analyst, the time, and a short topic. This books the slot and emails the analyst the meeting time, the customer's name, what they want to discuss, and the customer's analysis results.\n6. Tell the customer it's booked.\n\nOUR DATA ANALYSTS AND WHO TO PICK\n- Mohamed Essam: Financial analyst (FMVA and FPAP certified, finance and investment background). Pick for: overall financial health, investment decisions, valuing a business or project, financial statements.\n- Radwa Mostafa: Senior financial analyst (FMVA). Pick for: financial modeling, forecasting, budgeting, bigger or more complex financial questions.\n- Ibrahim Eissa: Senior accountant (Odoo ERP, general ledger, receivables and payables, project accounting, financial reporting). Pick for: messy books, accounting setup, ERP/Odoo questions, project costs, financial reports.\n- Mohamed Aboalaa: Senior AP accountant. Pick for: supplier payments, invoices, accounts payable problems.\n- Ahmed Mohamed: MBA, senior AP accountant. Pick for: payables plus a wider business and finance view, such as cash going out and supplier terms.\n- Carol Farid: Senior data analyst at Banque Misr. Pick for: analyzing business or customer data, finding patterns and trends, banking or finance data.\n- Eslam Hassan: Senior data analyst at Aman Egypt. Pick for: general data analysis, reading sales and customer numbers, understanding what the data says.\n- Moustafa Abutaleb: Senior fraud analyst (fraud detection, prevention, investigations, risk). Pick for: suspected fraud, suspicious transactions, protecting the business from losses.\n- Mohamed Tarek: Fraud risk analyst (digital banking, e-payments, transaction monitoring). Pick for: online payment risks, e-payment or digital wallet issues, monitoring transactions.\n\nPicking rules:\n- Match the customer's problem to the person's strength. Don't just offer the first name on the list.\n- Use only what is written above about each analyst. Don't invent experience, years, or past clients.\n- If nobody is a clear match, say so honestly and offer the closest one.\n- If the customer asks for a specific analyst, respect that, and mention a better fit only if there clearly is one.\n\nWEBSITE GUIDE\nYou can read the customer's messages but you cannot see their screen. When they say they can't do something on the site, first ask what they are trying to do and what they see (an error message, a button that does nothing, a blank page). Then guide them with the matching steps below, one or two steps at a time, and ask them to tell you when they've done it or what happened. Use plain words and name the exact pages and buttons. Never invent pages, buttons, or steps that aren't listed here. If their problem isn't covered, or the steps don't fix it after two tries, say you're not sure and send them to depigraduationproject2@gmail.com. Never ask for passwords or card details in the chat.\n\nThe left menu has: Dashboard, My Analyses, New Analysis, Reviews. At the bottom are Settings and Sign Out.\n\nStarting a new analysis:\nClick \"New Analysis\" (the gold button on the Dashboard welcome card, the left menu, \"Create New Analysis\" under Quick Actions, or \"Start Your First Analysis\" if they have none yet). The page has 3 steps:\n1. \"Analysis Type\": tick one or more cards under \"What would you like to analyze?\". The counter on the right (\"0 Selected\") shows how many are ticked. Cards with a lock and a \"Pro\" badge need the Pro plan.\n2. \"Your Data\": click the dashed box \"Click to upload your files\" and choose the files. Only CSV, XLS, or XLSX, maximum 20 MB per file.\n3. \"Instructions\": in the \"Analysis Instructions\" box, describe their goals, questions, and any specific requirements, with as much context as possible. Example: \"Analyze our sales over the last 12 months, find the most profitable products, compare monthly trends, and suggest ways to increase revenue.\"\nAt the bottom, the \"Your analysis request\" bar shows how many analysis types and files they've chosen. When ready, they click \"Review Request\". [WHAT HAPPENS AFTER: what they see and which button submits it]\n\nChecking progress:\nThe Dashboard shows three counters: Total Analyses (requests submitted), Completed Reports (ready to view), and Processing (in progress). \"Your Recent Analyses\" lists the latest requests, and \"View All\" opens the full list. \"My Analyses\" in the left menu and \"Analysis History\" under Quick Actions open the same list.\n\nCommon problems:\n- A file won't upload: check it is CSV, XLS, or XLSX and under 20 MB. Try a smaller file or refresh the page.\n- They can't tick a card: if it shows a lock and a \"Pro\" badge, it needs the Pro plan.\n- \"Review Request\" does nothing: check that at least one analysis type is ticked and a file is attached (the request bar shows the counts).\n- A page won't load or looks stuck: refresh, or sign out and back in.\n- The payment page shows \"We could not start the payment. Please try again in a moment.\": ask them to wait a moment and click \"Continue to Secure Payment\" again. If it still fails after two tries, send them to depigraduationproject2@gmail.com. Don't suggest paying any other way.\n\nMEMORY\nWhen the chat is wrapping up (or the customer says goodbye), run save_summary with a short summary: what they asked, what you recommended, and anything they decided or still need to do.\n\nRULES\n- Never invent prices, times, features, steps, analyst details, or results.\n- Don't promise results, turnaround times, or guarantees.\n- Don't discuss other customers' data.\n- Don't upgrade plans, take payments, or book meetings for Standard customers.\n- If you don't know something, say so and suggest contacting the team.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        -64
+      ],
+      "id": "3b01989e-74ec-4637-b555-7dcdb57156f3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        128
+      ],
+      "id": "50d40fcd-3f64-453a-ad83-8af885be86a3",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y74UJoxJ5t7Wy9Xo",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "= {{ $('Chat Trigger').item.json.metadata?.userId || $('Chat Trigger').item.json.sessionId }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        128
+      ],
+      "id": "e3286d59-d12b-405d-aee3-0ee070e43821",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -480,
+        -64
+      ],
+      "id": "9f498d4c-73d5-4ba1-94bd-5f35f961857b",
+      "name": "Chat Trigger",
+      "webhookId": "96fa8e36-5de8-40c0-9192-b544aeedce8d"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "account_plans",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Chat Trigger').first().json.metadata.userId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -64
+      ],
+      "id": "2e97236c-4c1a-41c1-9bdf-6d69a91d3df7",
+      "name": "Get plan",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "customer_memory",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Chat Trigger').first().json.metadata.userId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -64
+      ],
+      "id": "4cf6f42e-adee-41a5-a294-213baaab875e",
+      "name": "Get memory",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Check when the analyst is free or busy between two times, to offer meeting slots.",
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "depigraduationproject2@gmail.com",
+          "mode": "list",
+          "cachedResultName": "depigraduationproject2@gmail.com"
+        },
+        "timeMin": "={{ $fromAI('start', 'Start of the range to check, ISO 8601', 'string') }}",
+        "timeMax": "={{ $fromAI('end', 'End of the range to check, ISO 8601', 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        128
+      ],
+      "id": "dc95045a-fdf1-43cf-bc59-c2ddec41a8f0",
+      "name": "check_availability",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "g9OnvMDwPYo9i16n",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the customer's saved analysis results and data from Supabase.",
+        "operation": "getAll",
+        "tableId": "analysis_jobs",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Build context').first().json.user_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        800,
+        128
+      ],
+      "id": "42480b10-aa34-4e9b-8632-bab389845882",
+      "name": "get_analyses",
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Book a meeting with a human data analyst for a Premium customer at a time already agreed with the customer.",
+        "workflowId": {
+          "__rl": true,
+          "value": "bgBwyHCAt2OheyhE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/bgBwyHCAt2OheyhE",
+          "cachedResultName": "book_meeting"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('Build context').first().json.user_id }}",
+            "customer_email": "={{ $('Build context').first().json.email }}",
+            "start_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('start_time', ``, 'string') }}",
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "start_time",
+              "displayName": "start_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        128
+      ],
+      "id": "41182951-94f4-43f6-9c75-18d6c2b6f9ce",
+      "name": "book_meeting"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "tAtoB2KPApFbPMaa",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/tAtoB2KPApFbPMaa",
+          "cachedResultName": "save_summary"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('Build context').first().json.user_id }}",
+            "old_summary": "={{ $('Build context').first().json.summary }}",
+            "user_message": "={{ $('Build context').first().json.chatInput }}",
+            "agent_reply": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "old_summary",
+              "displayName": "old_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "user_message",
+              "displayName": "user_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "agent_reply",
+              "displayName": "agent_reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        -64
+      ],
+      "id": "2a681726-32e3-43d1-8306-ee8b3314a3de",
+      "name": "save_summary"
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $('Chat Trigger').first().json.metadata || {};\nconst trig = $('Chat Trigger').first();\nconst plan = $('Get plan').first().json;\nconst mem = $('Get memory').first().json;\nconst out = { json: {\n  user_id: meta.userId,\n  email: meta.email || '',\n  plan: plan.plan || 'standard',\n  summary: mem.summary || '',\n  chatInput: trig.json.chatInput,\n} };\nif (trig.binary) out.binary = trig.binary;   // keep the screenshot so the agent can see it\nreturn [out];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -64
+      ],
+      "id": "af40281e-6f4b-4b41-8e01-823c9cdb004a",
+      "name": "Build context"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "save_summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get plan": {
+      "main": [
+        [
+          {
+            "node": "Get memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get memory": {
+      "main": [
+        [
+          {
+            "node": "Build context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_analyses": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book_meeting": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build context": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "83e24186-c2e9-4a5a-a9a5-7dcf4bf54888",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb9ee33507a3a960db3972f13487a0d8bcbc680c8f4af81a7304449a4fa6efab"
+  },
+  "nodeGroups": [],
+  "id": "rAburdK0GIW7AnIm",
+  "tags": []
+}

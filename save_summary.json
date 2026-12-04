@@ -1,0 +1,151 @@
+{
+  "name": "save_summary",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "user_id"
+            },
+            {
+              "name": "old_summary"
+            },
+            {
+              "name": "user_message"
+            },
+            {
+              "name": "agent_reply"
+            }
+          ]
+        }
+      },
+      "id": "bfeb3378-1b19-42d8-9458-529f35598c39",
+      "name": "Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You keep a short running summary of a customer's chat with our business assistant.\n\nCurrent summary:\n{{ $json.old_summary || '(none yet)' }}\n\nNew exchange:\nCustomer: {{ $json.user_message }}\nAssistant: {{ $json.agent_reply }}\n\nRewrite the summary to include the new exchange. Keep: the customer's business type and goals, which services were discussed or recommended, what they did (upgrade to Premium, meeting booked and its time), and any open questions. Max 120 words. Return only the summary text."
+      },
+      "id": "c361095f-ff8b-459f-8a98-9c6647be1d3b",
+      "name": "Write summary",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        48,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "id": "32f96e69-6494-4e0b-a55f-f3623684ee09",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        48,
+        128
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y74UJoxJ5t7Wy9Xo",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://yrzynpujostzqrqwmjkr.supabase.co/rest/v1/customer_memory?on_conflict=user_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ user_id: $('Trigger').first().json.user_id, summary: $json.text, updated_at: new Date().toISOString() }) }}",
+        "options": {}
+      },
+      "id": "3f68b98e-17f1-427a-b471-9e844a3724e8",
+      "name": "Upsert summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        336,
+        -64
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "rNeuKn4C9ql4eigF",
+          "name": "Supabase account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Write summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write summary": {
+      "main": [
+        [
+          {
+            "node": "Upsert summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d669b15b-4006-4d3f-b6cb-d10ed1c97f86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb9ee33507a3a960db3972f13487a0d8bcbc680c8f4af81a7304449a4fa6efab"
+  },
+  "nodeGroups": [],
+  "id": "tAtoB2KPApFbPMaa",
+  "tags": []
+}
